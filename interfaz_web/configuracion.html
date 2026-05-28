@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Ajustes - FixMaster Pro</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link href="style.css" rel="stylesheet">
+  <style>
+    .nav-tabs { border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .nav-tabs .nav-link { color: var(--text-muted); border: none; font-weight: 600; padding: 1rem 1.5rem; }
+    .nav-tabs .nav-link:hover { color: white; }
+    .nav-tabs .nav-link.active { 
+      background: transparent; 
+      color: var(--neon-cyan); 
+      border-bottom: 2px solid var(--neon-cyan); 
+    }
+    .emp-row {
+      background: rgba(255,255,255,0.02);
+      border: 1px solid rgba(255,255,255,0.05);
+      border-radius: 12px;
+      padding: 1rem;
+      margin-bottom: 0.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+  </style>
+<script src="/auth_fetch.js"></script>
+
+<!-- PWA Meta Tags -->
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#050505">
+<link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3233/3233483.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+</head>
+<body>
+
+<!-- Offcanvas Menu -->
+<div class="offcanvas offcanvas-start" tabindex="-1" id="sidebarMenu" style="background-color: #050505; border-right: 1px solid rgba(255,255,255,0.1);">
+  <div class="offcanvas-header border-bottom" style="border-color: rgba(255,255,255,0.1) !important;">
+    <h5 class="offcanvas-title text-white fw-bold"><i class="fa-solid fa-mobile-screen text-cyan me-2"></i>FixMaster</h5>
+    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+  </div>
+  <div class="offcanvas-body p-0">
+    <div class="list-group list-group-flush" style="background: transparent;">
+      <a href="/" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-house me-3" style="width:20px;"></i> Inicio</a>
+      <a href="/clientes.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-users me-3" style="width:20px;"></i> Clientes</a>
+      <a href="/ventas.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-cash-register me-3" style="width:20px;"></i> Ventas</a>
+      <a href="/reparaciones.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-screwdriver-wrench me-3" style="width:20px;"></i> Ordenes</a>
+      <a href="/calendario.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-calendar-alt me-3" style="width:20px;"></i> Calendario</a>
+      
+      <a href="#reportesSubmenu" data-bs-toggle="collapse" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3 d-flex justify-content-between align-items-center">
+        <span><i class="fa-solid fa-chart-line me-3" style="width:20px;"></i> Reportes</span>
+        <i class="fa-solid fa-chevron-down" style="font-size:0.8rem"></i>
+      </a>
+      <div class="collapse" id="reportesSubmenu">
+        <a href="/reportes.html" class="list-group-item list-group-item-action text-muted bg-transparent border-0 py-2 ps-5">Ingresos</a>
+        <a href="/reportes.html" class="list-group-item list-group-item-action text-white border-0 py-2 ps-5" style="background: var(--neon-purple); border-radius: 0 20px 20px 0; margin-right: 15px;">Historial de pagos</a>
+        <a href="/reportes.html" class="list-group-item list-group-item-action text-muted bg-transparent border-0 py-2 ps-5">Ordenes por estatus</a>
+        <a href="/reportes.html" class="list-group-item list-group-item-action text-muted bg-transparent border-0 py-2 ps-5">Analisis de Equipos</a>
+        <a href="/inventario.html" class="list-group-item list-group-item-action text-muted bg-transparent border-0 py-2 ps-5">Stock de productos</a>
+      </div>
+
+      <a href="/inventario.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-box me-3" style="width:20px;"></i> Prod-Serv</a>
+      <a href="/configuracion.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-gear me-3" style="width:20px;"></i> Configuracion</a>
+      <a href="/escaner_mostrador.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-barcode me-3" style="width:20px;"></i> Buscar codigo</a>
+      <a href="#" onclick="cerrarSesion()" class="list-group-item list-group-item-action text-danger bg-transparent border-0 py-3 mt-4"><i class="fa-solid fa-right-from-bracket me-3" style="width:20px;"></i> Cerrar Sesión</a>
+    </div>
+  </div>
+</div>
+
+
+<div class="container py-3 pb-5 mb-5">
+  <div class="top-header border-0">
+    <button class="btn btn-link text-white p-0 me-3" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu"><i class="fa-solid fa-bars" style="font-size: 1.5rem;"></i></button>
+      <div class="brand-title">
+      <div class="brand-icon"><i class="fa-solid fa-gear"></i></div>
+      Ajustes
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <button id="theme-toggle" class="btn btn-link text-white"><i class="fa-solid fa-sun"></i></button>
+      <i class="fa-regular fa-bell text-muted" style="font-size: 1.2rem;"></i>
+    </div>
+  </div>
+
+  <h1 class="mb-4">Configuracion</h1>
+
+  <ul class="nav nav-tabs mb-4" id="tabs">
+    <li class="nav-item"><a class="nav-link active" data-tab="taller" href="#"><i class="fa-solid fa-store me-2"></i>Detalles del Taller</a></li>
+    <li class="nav-item"><a class="nav-link" data-tab="empleados" href="#"><i class="fa-solid fa-users-gear me-2"></i>Empleados</a></li>
+    <li class="nav-item"><a class="nav-link" data-tab="respaldos" href="#"><i class="fa-solid fa-shield-halved me-2"></i>Seguridad y Respaldos</a></li>
+  </ul>
+
+  <div class="glass-card card p-4">
+    <!-- Taller Config -->
+    <div id="panel-taller">
+      <h5 class="text-cyan mb-4">Identidad del Taller</h5>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label text-white">Nombre del Taller</label>
+          <input id="t-nombre" class="form-control" placeholder="FixMaster Pro">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label text-white">Telefono</label>
+          <input id="t-telefono" class="form-control" placeholder="555-0199">
+        </div>
+        <div class="col-12">
+          <label class="form-label text-white">Direccion</label>
+          <input id="t-direccion" class="form-control" placeholder="123 Calle Neon">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label text-white">Subir Logo (Archivo)</label>
+          <input id="t-logo-file" type="file" class="form-control">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label text-white">URL del Logo</label>
+          <input id="t-logo-url" class="form-control" placeholder="https://...">
+        </div>
+      </div>
+      
+      <div id="logo-preview" class="mt-4 text-center p-3" style="background: rgba(0,0,0,0.5); border-radius: 12px; border: 1px dashed rgba(255,255,255,0.2);">
+        <span class="text-muted">Vista Previa del Logo</span>
+      </div>
+
+      <button id="save-config" class="btn btn-primary mt-4 px-5"><i class="fa-solid fa-floppy-disk me-2"></i>Guardar Configuracion</button>
+    </div>
+
+    <!-- Empleados Config -->
+    <div id="panel-empleados" style="display:none">
+      <h5 class="text-pink mb-4">Agregar Nuevo Empleado</h5>
+      <div class="row g-3 mb-4">
+        <div class="col-md-3">
+          <label class="form-label text-white">Nombre</label>
+          <input id="e-nombre" class="form-control" placeholder="Nombre">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label text-white">Correo</label>
+          <input id="e-email" class="form-control" placeholder="Correo">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label text-white">Rol</label>
+          <select id="e-role" class="form-select">
+            <option value="admin">Admin</option>
+            <option value="technician">Tecnico</option>
+            <option value="sales">Ventas</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label text-white">Contrasena</label>
+          <input id="e-password" type="password" class="form-control" placeholder="Contrasena">
+        </div>
+        <div class="col-12 text-end">
+          <button id="crear-emp" class="btn btn-success"><i class="fa-solid fa-user-plus me-2"></i>Crear Empleado</button>
+        </div>
+      </div>
+
+      <h5 class="text-white mb-3">Lista de Empleados</h5>
+      <div id="tabla-empleados"></div>
+    </div>
+
+    <!-- Respaldos Config -->
+    <div id="panel-respaldos" style="display:none">
+      <h5 class="text-success mb-4"><i class="fa-solid fa-shield-halved me-2"></i>Centro de Seguridad</h5>
+      
+      <div class="card glass-card mb-4 border-success">
+        <div class="card-body">
+          <div class="d-flex align-items-center justify-content-between">
+            <div>
+              <h6 class="text-white mb-1">Respaldo Manual Inmediato</h6>
+              <p class="text-muted small mb-0">Descarga un archivo .zip con toda la base de datos actual (clientes, ventas, inventario).</p>
+            </div>
+            <button id="btn-descargar-respaldo" class="btn btn-success px-4"><i class="fa-solid fa-download me-2"></i>Descargar Respaldo</button>
+          </div>
+        </div>
+      </div>
+      
+      <div class="alert alert-info bg-transparent border-info text-info">
+        <i class="fa-solid fa-circle-info me-2"></i>
+        <strong>Respaldos Automáticos (3:00 AM)</strong>
+        <p class="mb-0 mt-2 small text-light">El sistema guarda copias de seguridad de forma automática todos los días en la carpeta oculta: <br><code>C:\Users\Jurni\Downloads\sistema_taller_celulares\Respaldos_Automaticos</code></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+  <a href="/" class="nav-item">
+    <i class="fa-solid fa-border-all"></i>
+    <span>Inicio</span>
+  </a>
+  <a href="/ventas.html" class="nav-item">
+    <i class="fa-solid fa-cash-register"></i>
+    <span>Ventas</span>
+  </a>
+  <a href="/reparaciones.html" class="nav-item">
+    <i class="fa-solid fa-screwdriver-wrench"></i>
+    <span>Ordenes</span>
+  </a>
+  <a href="/inventario.html" class="nav-item">
+    <i class="fa-solid fa-box"></i>
+    <span>Inventario</span>
+  </a>
+  <a href="/configuracion.html" class="nav-item active">
+    <i class="fa-solid fa-bars"></i>
+    <span>Mas</span>
+  </a>
+</nav>
+
+<script>
+const API = '/api';
+
+document.querySelectorAll('#tabs .nav-link').forEach(a=>a.addEventListener('click', (e)=>{
+  e.preventDefault();
+  document.querySelectorAll('#tabs .nav-link').forEach(x=>x.classList.remove('active'));
+  a.classList.add('active');
+  const tab = a.dataset.tab;
+  document.getElementById('panel-taller').style.display = tab==='taller' ? 'block' : 'none';
+  document.getElementById('panel-empleados').style.display = tab==='empleados' ? 'block' : 'none';
+  document.getElementById('panel-respaldos').style.display = tab==='respaldos' ? 'block' : 'none';
+}));
+
+async function loadConfig(){
+  const r = await fetch(`${API}/config`);
+  const cfg = await r.json();
+  document.getElementById('t-nombre').value = cfg.nombre||'';
+  document.getElementById('t-direccion').value = cfg.direccion||'';
+  document.getElementById('t-telefono').value = cfg.telefono||'';
+  if (cfg.logo) { showLogo(cfg.logo); }
+}
+
+function showLogo(src){
+  const div = document.getElementById('logo-preview'); 
+  div.innerHTML = `<img src="${src}" style="max-height:100px; border-radius:8px;">`;
+}
+
+document.getElementById('t-logo-file').addEventListener('change', function(e){
+  const f = e.target.files[0]; if (!f) return;
+  const reader = new FileReader(); 
+  reader.onload = ()=>{ 
+    document.getElementById('t-logo-url').value = reader.result; 
+    showLogo(reader.result); 
+  };
+  reader.readAsDataURL(f);
+});
+
+document.getElementById('save-config').addEventListener('click', async ()=>{
+  const payload = { nombre: document.getElementById('t-nombre').value, direccion: document.getElementById('t-direccion').value, telefono: document.getElementById('t-telefono').value, logo: document.getElementById('t-logo-url').value || null };
+  const r = await fetch(`${API}/config`, { method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+  if (r.ok) alert('Configuracion guardada exitosamente!'); else alert('Error guardando configuracion.');
+});
+
+async function loadEmpleados(){
+  const res = await fetch(`${API}/empleados`); const list = await res.json();
+  const container = document.getElementById('tabla-empleados'); container.innerHTML = '';
+  
+  if (list.length === 0) container.innerHTML = '<p class="text-muted">No hay empleados registrados.</p>';
+  
+  list.forEach(emp=>{
+    const div = document.createElement('div');
+    div.className = 'emp-row';
+    const roleColors = { 'admin': 'text-pink', 'technician': 'text-cyan', 'sales': 'text-purple' };
+    const roleColor = roleColors[emp.role] || 'text-white';
+    
+    div.innerHTML = `
+      <div>
+        <h6 class="text-white mb-1"><i class="fa-solid fa-user-circle me-2"></i>${emp.nombre}</h6>
+        <div class="text-muted small">${emp.email} • <span class="${roleColor} fw-bold text-uppercase">${emp.role}</span></div>
+      </div>
+      <button class="btn btn-sm btn-outline-danger btn-delete-emp" data-id="${emp.employee_id}"><i class="fa-solid fa-trash"></i></button>
+    `;
+    container.appendChild(div);
+  });
+  
+  document.querySelectorAll('.btn-delete-emp').forEach(b=>b.addEventListener('click', async ()=>{
+    if (!confirm('¿Seguro que deseas eliminar a este empleado?')) return; 
+    const id = b.dataset.id; 
+    const r = await fetch(`${API}/empleados/${id}`, { method:'DELETE' }); 
+    if (r.ok) loadEmpleados(); else alert('Error al borrar empleado.');
+  }));
+}
+
+document.getElementById('crear-emp').addEventListener('click', async ()=>{
+  const payload = { nombre: document.getElementById('e-nombre').value, email: document.getElementById('e-email').value, role: document.getElementById('e-role').value, password: document.getElementById('e-password').value };
+  const r = await fetch(`${API}/empleados/nuevo`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)});
+  const j = await r.json(); if (!r.ok) return alert(j.error||'Error');
+  alert('Empleado creado.'); loadEmpleados();
+});
+
+document.getElementById('btn-descargar-respaldo').addEventListener('click', async ()=>{
+  const btn = document.getElementById('btn-descargar-respaldo');
+  const originalText = btn.innerHTML;
+  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-2"></i>Generando...';
+  btn.disabled = true;
+  
+  try {
+    const res = await fetch(`${API}/respaldos/descargar`);
+    if (!res.ok) throw new Error('Error al generar el respaldo');
+    
+    // Convertir la respuesta a un blob y forzar descarga
+    const blob = await res.blob();
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    
+    // Intentar extraer el nombre del archivo de los headers
+    const contentDisposition = res.headers.get('content-disposition');
+    let filename = 'Respaldo_FixMaster.zip';
+    if (contentDisposition && contentDisposition.includes('filename=')) {
+        filename = contentDisposition.split('filename=')[1].replace(/"/g, '');
+    }
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.URL.revokeObjectURL(url);
+  } catch (error) {
+    alert(error.message);
+  } finally {
+    btn.innerHTML = originalText;
+    btn.disabled = false;
+  }
+});
+
+loadConfig(); loadEmpleados();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- PWA Service Worker -->
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js')
+        .then(reg => console.log('SW registrado', reg.scope))
+        .catch(err => console.log('SW falló', err));
+    });
+  }
+</script>
+
+</body>
+</html>

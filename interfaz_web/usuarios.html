@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Usuarios y Sucursales - FixMaster Pro</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet">
+<script src="/auth_fetch.js"></script>
+
+<!-- PWA Meta Tags -->
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#050505">
+<link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3233/3233483.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+</head>
+<body>
+
+<!-- Offcanvas Menu -->
+<div class="offcanvas offcanvas-start" tabindex="-1" id="sidebarMenu" style="background-color: #050505; border-right: 1px solid rgba(255,255,255,0.1);">
+  <div class="offcanvas-header border-bottom" style="border-color: rgba(255,255,255,0.1) !important;">
+    <h5 class="offcanvas-title text-white fw-bold"><i class="fa-solid fa-mobile-screen text-cyan me-2"></i>FixMaster</h5>
+    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+  </div>
+  <div class="offcanvas-body p-0">
+    <div class="list-group list-group-flush" style="background: transparent;">
+      <a href="/" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-house me-3" style="width:20px;"></i> Inicio</a>
+      <a href="/clientes.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-users me-3" style="width:20px;"></i> Clientes</a>
+      <a href="/ventas.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-cash-register me-3" style="width:20px;"></i> Ventas</a>
+      <a href="/reparaciones.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-screwdriver-wrench me-3" style="width:20px;"></i> Ordenes</a>
+      <a href="/calendario.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-calendar-alt me-3" style="width:20px;"></i> Calendario</a>
+      <a href="/reportes.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-chart-line me-3" style="width:20px;"></i> Reportes</a>
+      <a href="/inventario.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-box me-3" style="width:20px;"></i> Prod-Serv</a>
+      <a href="/usuarios.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-user-shield me-3" style="width:20px;"></i> Usuarios (Admin)</a>
+      <a href="/configuracion.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-gear me-3" style="width:20px;"></i> Configuracion</a>
+      <a href="/escaner_mostrador.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-barcode me-3" style="width:20px;"></i> Buscar codigo</a>
+      <a href="#" onclick="cerrarSesion()" class="list-group-item list-group-item-action text-danger bg-transparent border-0 py-3 mt-4"><i class="fa-solid fa-right-from-bracket me-3" style="width:20px;"></i> Cerrar Sesión</a>
+    </div>
+  </div>
+</div>
+
+<div class="container py-3 pb-5 mb-5">
+  <div class="top-header border-0">
+    <button class="btn btn-link text-white p-0 me-3" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu"><i class="fa-solid fa-bars" style="font-size: 1.5rem;"></i></button>
+      <div class="brand-title">
+      <div class="brand-icon"><i class="fa-solid fa-user-shield"></i></div>
+      Panel de Administrador
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <button id="theme-toggle" class="btn btn-link text-white"><i class="fa-solid fa-sun"></i></button>
+      <i class="fa-regular fa-bell text-muted" style="font-size: 1.2rem;"></i>
+    </div>
+  </div>
+
+  <h1 class="mb-4 text-cyan">Gestión de Usuarios y Sucursales</h1>
+
+  <div class="row g-4">
+    <div class="col-md-4">
+      <div class="glass-card card mb-4">
+        <div class="card-body">
+          <h5 class="text-pink mb-4"><i class="fa-solid fa-user-plus me-2"></i>Crear Nuevo Usuario</h5>
+          <form id="form-user">
+            <div class="mb-3">
+              <label class="text-white form-label">Nombre de Usuario</label>
+              <input type="text" id="nu-username" class="form-control" required>
+            </div>
+            <div class="mb-3">
+              <label class="text-white form-label">Contraseña</label>
+              <input type="password" id="nu-password" class="form-control" required>
+            </div>
+            <div class="mb-3">
+              <label class="text-white form-label">Rol</label>
+              <select id="nu-role" class="form-select">
+                <option value="user">Técnico / Vendedor (User)</option>
+                <option value="admin">Administrador</option>
+              </select>
+            </div>
+            <div class="mb-4">
+              <label class="text-white form-label">Sucursal</label>
+              <input type="text" id="nu-sucursal" class="form-control" value="MATRIZ" required>
+            </div>
+            <button type="submit" class="btn btn-primary w-100"><i class="fa-solid fa-check me-2"></i>Crear Cuenta</button>
+          </form>
+        </div>
+      </div>
+    </div>
+    
+    <div class="col-md-8">
+      <div class="glass-card card">
+        <div class="card-body">
+          <h5 class="text-white mb-3"><i class="fa-solid fa-users me-2 text-cyan"></i>Usuarios del Sistema</h5>
+          <div class="table-responsive">
+            <table class="table table-dark table-hover bg-transparent">
+              <thead>
+                <tr>
+                  <th class="bg-transparent border-secondary text-muted">ID</th>
+                  <th class="bg-transparent border-secondary text-muted">Usuario</th>
+                  <th class="bg-transparent border-secondary text-muted">Rol</th>
+                  <th class="bg-transparent border-secondary text-muted">Sucursal</th>
+                  <th class="bg-transparent border-secondary text-muted text-end">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="users-list">
+                <!-- Data here -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_BASE = '/api';
+const TOKEN = localStorage.getItem('fixmaster_token');
+const USER = JSON.parse(localStorage.getItem('fixmaster_user') || '{}');
+
+if(!TOKEN || USER.role !== 'admin'){
+  alert("Acceso denegado. Se requieren permisos de Administrador.");
+  window.location.href = '/';
+}
+
+function cerrarSesion(){
+  localStorage.removeItem('fixmaster_token');
+  localStorage.removeItem('fixmaster_user');
+  window.location.href = '/login.html';
+}
+
+async function fetchUsers() {
+  const tbody = document.getElementById('users-list');
+  tbody.innerHTML = '<tr><td colspan="5" class="text-center bg-transparent border-0"><i class="fa-solid fa-spinner fa-spin text-white"></i></td></tr>';
+  
+  try {
+    const res = await fetch(`${API_BASE}/usuarios`, {
+      headers: {'Authorization': `Bearer ${TOKEN}`}
+    });
+    const users = await res.json();
+    if(!res.ok) throw new Error(users.error);
+    
+    tbody.innerHTML = '';
+    users.forEach(u => {
+      const roleBadge = u.role === 'admin' ? '<span class="badge bg-danger">Admin</span>' : '<span class="badge bg-info text-dark">User</span>';
+      tbody.innerHTML += `
+        <tr>
+          <td class="bg-transparent border-secondary text-muted align-middle">${u.usuario_id}</td>
+          <td class="bg-transparent border-secondary text-white fw-bold align-middle">${u.username}</td>
+          <td class="bg-transparent border-secondary align-middle">${roleBadge}</td>
+          <td class="bg-transparent border-secondary text-cyan align-middle"><i class="fa-solid fa-store me-2"></i>${u.sucursal_id}</td>
+          <td class="bg-transparent border-secondary text-end align-middle">
+            ${u.username === USER.username ? '' : `<button class="btn btn-sm btn-outline-danger" onclick="eliminarUsuario('${u.usuario_id}')"><i class="fa-solid fa-trash"></i></button>`}
+          </td>
+        </tr>
+      `;
+    });
+  } catch(err) {
+    tbody.innerHTML = `<tr><td colspan="5" class="text-danger text-center bg-transparent border-0">${err.message}</td></tr>`;
+  }
+}
+
+document.getElementById('form-user').addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const payload = {
+    username: document.getElementById('nu-username').value,
+    password: document.getElementById('nu-password').value,
+    role: document.getElementById('nu-role').value,
+    sucursal_id: document.getElementById('nu-sucursal').value.toUpperCase()
+  };
+  
+  try {
+    const res = await fetch(`${API_BASE}/usuarios`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'Authorization': `Bearer ${TOKEN}`},
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if(!res.ok) throw new Error(data.error);
+    alert(data.mensaje);
+    document.getElementById('form-user').reset();
+    fetchUsers();
+  } catch (err) {
+    alert(err.message);
+  }
+});
+
+async function eliminarUsuario(id){
+  if(!confirm("¿Estás seguro de que deseas eliminar a este usuario?")) return;
+  try {
+    const res = await fetch(`${API_BASE}/usuarios/${id}`, {
+      method: 'DELETE',
+      headers: {'Authorization': `Bearer ${TOKEN}`}
+    });
+    if(res.ok) fetchUsers();
+    else alert("Error al eliminar");
+  } catch(e) {
+    alert(e.message);
+  }
+}
+
+window.onload = fetchUsers;
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- PWA Service Worker -->
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js')
+        .then(reg => console.log('SW registrado', reg.scope))
+        .catch(err => console.log('SW falló', err));
+    });
+  }
+</script>
+
+</body>
+</html>

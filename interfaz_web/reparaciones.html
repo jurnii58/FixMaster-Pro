@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Ordenes - FixMaster Pro</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet">
+<style>
+  .section-card {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .section-title {
+    color: var(--neon-purple);
+    font-weight: 700;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .form-label {
+    color: var(--text-main);
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+  .form-check-label {
+    color: var(--text-main);
+  }
+  .form-check-input:checked {
+    background-color: var(--neon-cyan);
+    border-color: var(--neon-cyan);
+  }
+  #canvas-firma {
+    background: rgba(255,255,255,0.9);
+    border-radius: 12px;
+    border: 2px solid var(--neon-purple);
+    width: 100%;
+    height: 200px;
+    cursor: crosshair;
+  }
+</style>
+<script src="/auth_fetch.js"></script>
+<script src="/auth_fetch.js"></script>
+
+<!-- PWA Meta Tags -->
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#050505">
+<link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3233/3233483.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+</head>
+<body>
+
+<!-- Toast Container -->
+<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1055;">
+  <div id="appToast" class="toast align-items-center text-white border-0" role="alert" aria-live="assertive" aria-atomic="true">
+    <div class="d-flex">
+      <div class="toast-body" id="toastMessage"></div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+    </div>
+  </div>
+</div>
+
+<!-- Offcanvas Menu -->
+<div class="offcanvas offcanvas-start" tabindex="-1" id="sidebarMenu" style="background-color: #050505; border-right: 1px solid rgba(255,255,255,0.1);">
+  <div class="offcanvas-header border-bottom" style="border-color: rgba(255,255,255,0.1) !important;">
+    <h5 class="offcanvas-title text-white fw-bold"><i class="fa-solid fa-mobile-screen text-cyan me-2"></i>FixMaster</h5>
+    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+  </div>
+  <div class="offcanvas-body p-0">
+    <div class="list-group list-group-flush" style="background: transparent;">
+      <a href="/" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-house me-3" style="width:20px;"></i> Inicio</a>
+      <a href="/clientes.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-users me-3" style="width:20px;"></i> Clientes</a>
+      <a href="/ventas.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-cash-register me-3" style="width:20px;"></i> Ventas</a>
+      <a href="/reparaciones.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-screwdriver-wrench me-3" style="width:20px;"></i> Ordenes</a>
+      <a href="/calendario.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-calendar-alt me-3" style="width:20px;"></i> Calendario</a>
+      
+      <a href="#reportesSubmenu" data-bs-toggle="collapse" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3 d-flex justify-content-between align-items-center">
+        <span><i class="fa-solid fa-chart-line me-3" style="width:20px;"></i> Reportes</span>
+        <i class="fa-solid fa-chevron-down" style="font-size:0.8rem"></i>
+      </a>
+      <div class="collapse" id="reportesSubmenu">
+        <a href="/reportes.html" class="list-group-item list-group-item-action text-muted bg-transparent border-0 py-2 ps-5">Ingresos</a>
+        <a href="/reportes.html" class="list-group-item list-group-item-action text-white border-0 py-2 ps-5" style="background: var(--neon-purple); border-radius: 0 20px 20px 0; margin-right: 15px;">Historial de pagos</a>
+        <a href="/reportes.html" class="list-group-item list-group-item-action text-muted bg-transparent border-0 py-2 ps-5">Ordenes por estatus</a>
+        <a href="/reportes.html" class="list-group-item list-group-item-action text-muted bg-transparent border-0 py-2 ps-5">Analisis de Equipos</a>
+        <a href="/inventario.html" class="list-group-item list-group-item-action text-muted bg-transparent border-0 py-2 ps-5">Stock de productos</a>
+      </div>
+
+      <a href="/inventario.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-box me-3" style="width:20px;"></i> Prod-Serv</a>
+      <a href="/configuracion.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-gear me-3" style="width:20px;"></i> Configuracion</a>
+      <a href="/escaner_mostrador.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-barcode me-3" style="width:20px;"></i> Buscar codigo</a>
+      <a href="#" onclick="cerrarSesion()" class="list-group-item list-group-item-action text-danger bg-transparent border-0 py-3 mt-4"><i class="fa-solid fa-right-from-bracket me-3" style="width:20px;"></i> Cerrar Sesión</a>
+    </div>
+  </div>
+</div>
+
+
+<div class="container py-3 pb-5 mb-5">
+  <div class="top-header border-0">
+    <button class="btn btn-link text-white p-0 me-3" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu"><i class="fa-solid fa-bars" style="font-size: 1.5rem;"></i></button>
+      <div class="brand-title">
+      <div class="brand-icon"><i class="fa-solid fa-user"></i></div>
+      FixMaster Pro
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <button id="theme-toggle" class="btn btn-link text-white"><i class="fa-solid fa-sun"></i></button>
+      <i class="fa-regular fa-bell text-muted" style="font-size: 1.2rem;"></i>
+    </div>
+  </div>
+
+  <h1 class="mb-4">Órdenes de Reparación</h1>
+
+  <!-- Tabs -->
+  <ul class="nav nav-pills mb-4" id="reparaciones-tabs" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link active" id="activas-tab" data-bs-toggle="pill" data-bs-target="#activas" type="button" role="tab">Reparaciones Activas</button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="nueva-tab" data-bs-toggle="pill" data-bs-target="#nueva" type="button" role="tab"><i class="fa-solid fa-plus me-2"></i>Nueva Orden</button>
+    </li>
+  </ul>
+
+  <!-- Tab Content -->
+  <div class="tab-content" id="reparaciones-tab-content">
+    
+    <!-- Pestaña Activas -->
+    <div class="tab-pane fade show active" id="activas" role="tabpanel" tabindex="0">
+      <div id="loading-activas" class="text-center text-white my-5"><i class="fa-solid fa-spinner fa-spin fa-2x"></i></div>
+      <div id="lista-activas" class="row g-3">
+        <!-- Tarjetas dinámicas -->
+      </div>
+    </div>
+
+    <!-- Pestaña Nueva Orden -->
+    <div class="tab-pane fade" id="nueva" role="tabpanel" tabindex="0">
+      <form id="form-checkin">
+    <!-- Client Details -->
+    <div class="section-card">
+      <div class="section-title"><i class="fa-solid fa-user-astronaut"></i> Cliente y Equipo</div>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Nombre del Cliente</label>
+          <input name="cliente_nombre" class="form-control" placeholder="Juan Perez" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Numero de Telefono</label>
+          <input type="tel" name="cliente_telefono" class="form-control" placeholder="555-0123">
+        </div>
+        <div class="col-12">
+          <label class="form-label">Equipo (Marca/Modelo)</label>
+          <input name="equipo_descripcion" class="form-control" placeholder="iPhone 13 Pro Max">
+        </div>
+      </div>
+    </div>
+
+    <!-- Diagnostic Details -->
+    <div class="section-card">
+      <div class="section-title"><i class="fa-solid fa-stethoscope"></i> Diagnostico</div>
+      <div class="mb-3">
+        <label class="form-label">Diagnostico Inicial / Falla</label>
+        <textarea name="diagnostico_inicial" class="form-control" rows="3" placeholder="Pantalla rota, touch no responde..."></textarea>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Presupuesto Estimado ($)</label>
+        <input type="number" step="0.01" inputmode="decimal" name="presupuesto" class="form-control" placeholder="0.00">
+      </div>
+    </div>
+
+    <!-- Checklist -->
+    <div class="section-card">
+      <div class="section-title"><i class="fa-solid fa-list-check"></i> Lista de Revision (Ingreso)</div>
+      <div class="row g-3 mb-3">
+        <div class="col-6">
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" id="chk-touch">
+            <label class="form-check-label" for="chk-touch">Touch / Pantalla OK</label>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" id="chk-botones">
+            <label class="form-check-label" for="chk-botones">Botones OK</label>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" id="chk-camara">
+            <label class="form-check-label" for="chk-camara">Camaras OK</label>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" id="chk-senal">
+            <label class="form-check-label" for="chk-senal">Senal / IMEI OK</label>
+          </div>
+        </div>
+      </div>
+      <div>
+        <label class="form-label">Codigo / Patron</label>
+        <input name="patron" id="patron" class="form-control" placeholder="ej. 1234 o 'Forma de L'">
+      </div>
+    </div>
+
+    <!-- Signature -->
+    <div class="section-card">
+      <div class="section-title text-pink"><i class="fa-solid fa-signature"></i> Firma del Cliente</div>
+      <p class="text-white small mb-2">Por favor pida al cliente que firme abajo para aceptar los terminos.</p>
+      <canvas id="canvas-firma"></canvas>
+      <div class="text-end mt-2">
+        <button type="button" id="btn-limpiar-firma" class="btn btn-sm btn-secondary"><i class="fa-solid fa-eraser me-2"></i>Limpiar</button>
+      </div>
+    </div>
+
+    <button class="btn btn-primary w-100 py-3" style="font-size: 1.1rem;"><i class="fa-solid fa-file-invoice me-2"></i>Generar Ticket de Orden</button>
+      </form>
+      <div id="resultado" class="mt-4"></div>
+    </div> <!-- End Tab Nueva Orden -->
+  </div> <!-- End Tab Content -->
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+  <a href="/" class="nav-item">
+    <i class="fa-solid fa-border-all"></i>
+    <span>Inicio</span>
+  </a>
+  <a href="/ventas.html" class="nav-item">
+    <i class="fa-solid fa-cash-register"></i>
+    <span>Ventas</span>
+  </a>
+  <a href="/reparaciones.html" class="nav-item active">
+    <i class="fa-solid fa-screwdriver-wrench"></i>
+    <span>Ordenes</span>
+  </a>
+  <a href="/inventario.html" class="nav-item">
+    <i class="fa-solid fa-box"></i>
+    <span>Inventario</span>
+  </a>
+  <a href="/configuracion.html" class="nav-item">
+    <i class="fa-solid fa-bars"></i>
+    <span>Mas</span>
+  </a>
+</nav>
+
+<script>
+const API_BASE = '/api';
+
+function mostrarNotificacion(mensaje, tipo = 'success') {
+  const toastEl = document.getElementById('appToast');
+  const toastMsg = document.getElementById('toastMessage');
+  toastEl.className = 'toast align-items-center text-white border-0';
+  if (tipo === 'success') toastEl.classList.add('bg-success');
+  else if (tipo === 'danger') toastEl.classList.add('bg-danger');
+  toastMsg.textContent = mensaje;
+  const toast = new bootstrap.Toast(toastEl, { delay: 3000 });
+  toast.show();
+}
+
+function cargarReparacionesActivas() {
+  const loader = document.getElementById('loading-activas');
+  const lista = document.getElementById('lista-activas');
+  loader.style.display = 'block';
+  lista.innerHTML = '';
+  
+  fetch(`${API_BASE}/reparaciones/activas`)
+    .then(r => r.json())
+    .then(data => {
+      loader.style.display = 'none';
+      if(data.length === 0) {
+        lista.innerHTML = '<div class="col-12 text-center text-muted mt-5">No hay reparaciones activas en este momento.</div>';
+        return;
+      }
+      
+      data.forEach(rep => {
+        const fechaObj = new Date(rep.fecha_entrada);
+        const col = document.createElement('div');
+        col.className = 'col-md-6 col-lg-4';
+        col.innerHTML = `
+          <div class="glass-card p-3 border-0 h-100 position-relative">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <span class="badge bg-purple">${rep.ticket_id}</span>
+              <span class="badge ${rep.estado === 'Completado' ? 'bg-success' : 'bg-warning text-dark'}">${rep.estado}</span>
+            </div>
+            <h5 class="text-white mb-1"><i class="fa-solid fa-user me-2 text-muted"></i>${rep.cliente.nombre || 'N/A'}</h5>
+            <div class="text-light small mb-2"><i class="fa-solid fa-mobile-screen me-2"></i>${rep.equipo.descripcion || 'N/A'}</div>
+            <div class="text-white small mb-3 border-top pt-2" style="border-color: rgba(255,255,255,0.1) !important;">
+              <i class="fa-solid fa-stethoscope text-cyan me-1"></i> ${rep.diagnostico_inicial || 'Sin diagnóstico'}
+            </div>
+            <div class="d-flex justify-content-between align-items-end mt-auto">
+              <div class="text-light" style="font-size:0.85rem;">${fechaObj.toLocaleDateString()}</div>
+              ${rep.estado !== 'Completado' ? `<button class="btn btn-sm btn-success" onclick="completarOrden('${rep.ticket_id}')"><i class="fa-solid fa-check me-1"></i> Completar</button>` : `<button class="btn btn-sm btn-outline-success" disabled>Completada</button>`}
+            </div>
+          </div>
+        `;
+        lista.appendChild(col);
+      });
+    })
+    .catch(e => {
+      loader.style.display = 'none';
+      mostrarNotificacion("Error cargando activas: " + e.message, "danger");
+    });
+}
+
+window.completarOrden = function(ticket_id) {
+  if(!confirm(`¿Estás seguro de marcar la orden ${ticket_id} como Completada?`)) return;
+  fetch(`${API_BASE}/reparaciones/${ticket_id}/estado`, {
+    method: 'PUT',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({estado: 'Completado'})
+  })
+  .then(r=>r.json().then(j=>({ok:r.ok, body:j})))
+  .then(res => {
+    if(!res.ok) throw new Error(res.body.error);
+    mostrarNotificacion(`Orden ${ticket_id} completada.`);
+    cargarReparacionesActivas();
+  })
+  .catch(e => mostrarNotificacion(e.message, 'danger'));
+};
+
+window.onload = cargarReparacionesActivas;
+
+const canvas = document.getElementById('canvas-firma');
+const ctx = canvas.getContext('2d');
+let drawing = false;
+
+function resizeCanvas(){
+  const ratio = window.devicePixelRatio || 1;
+  canvas.width = canvas.clientWidth * ratio;
+  canvas.height = canvas.clientHeight * ratio;
+  ctx.scale(ratio, ratio);
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = '#050505'; // Dark ink for the white background canvas
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+// Fix for Bootstrap tabs: resize canvas when tab is shown
+const tabEl = document.querySelector('button[data-bs-target="#nueva"]');
+tabEl.addEventListener('shown.bs.tab', function (event) {
+  resizeCanvas();
+});
+
+canvas.addEventListener('mousedown', e=>{ drawing=true; ctx.beginPath(); ctx.moveTo(e.offsetX, e.offsetY); });
+canvas.addEventListener('mousemove', e=>{ if (!drawing) return; ctx.lineTo(e.offsetX, e.offsetY); ctx.stroke(); });
+canvas.addEventListener('mouseup', ()=>{ drawing=false; });
+canvas.addEventListener('mouseleave', ()=>{ drawing=false; });
+
+// Touch support for mobile
+canvas.addEventListener('touchstart', e=>{
+  e.preventDefault();
+  drawing=true; 
+  const touch = e.touches[0];
+  const rect = canvas.getBoundingClientRect();
+  ctx.beginPath(); 
+  ctx.moveTo(touch.clientX - rect.left, touch.clientY - rect.top); 
+});
+canvas.addEventListener('touchmove', e=>{
+  e.preventDefault();
+  if (!drawing) return; 
+  const touch = e.touches[0];
+  const rect = canvas.getBoundingClientRect();
+  ctx.lineTo(touch.clientX - rect.left, touch.clientY - rect.top); 
+  ctx.stroke(); 
+});
+canvas.addEventListener('touchend', ()=>{ drawing=false; });
+
+document.getElementById('btn-limpiar-firma').addEventListener('click', ()=>{ ctx.clearRect(0,0,canvas.width, canvas.height); resizeCanvas(); });
+
+document.getElementById('form-checkin').addEventListener('submit', e=>{
+  e.preventDefault();
+  const f = e.target;
+  const checklist = {
+    touch: document.getElementById('chk-touch').checked,
+    botones: document.getElementById('chk-botones').checked,
+    camara: document.getElementById('chk-camara').checked,
+    senal: document.getElementById('chk-senal').checked
+  };
+  const patron = document.getElementById('patron').value;
+  
+  const tmpCanvas = document.createElement('canvas');
+  tmpCanvas.width = canvas.width; tmpCanvas.height = canvas.height; tmpCanvas.getContext('2d').drawImage(canvas,0,0);
+  const firmaDataUrl = tmpCanvas.toDataURL('image/png');
+
+  const payload = {
+    cliente: { nombre: f.cliente_nombre.value, telefono: f.cliente_telefono.value },
+    equipo: { descripcion: f.equipo_descripcion.value },
+    diagnostico_inicial: f.diagnostico_inicial.value,
+    presupuesto: parseFloat(f.presupuesto.value) || 0,
+    checklist_ingreso: checklist,
+    patron: patron,
+    firma: firmaDataUrl
+  };
+
+  const resDiv = document.getElementById('resultado');
+  resDiv.innerHTML = '<div class="text-white text-center"><i class="fa-solid fa-spinner fa-spin"></i> Procesando...</div>';
+
+  fetch(`${API_BASE}/reparaciones/checkin`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) })
+    .then(r=>r.json().then(j=>({ok:r.ok, body:j})))
+    .then(res=>{
+      if (!res.ok) throw new Error(res.body.error || 'Error creando ticket');
+      
+      // Haptic feedback
+      if (navigator.vibrate) navigator.vibrate(200);
+
+      const ticket = res.body.ticket;
+      resDiv.innerHTML = `
+        <div class="glass-card p-4 text-center border-success" style="border-width: 2px;">
+          <i class="fa-solid fa-check-circle text-success mb-3" style="font-size: 3rem;"></i>
+          <h4 class="text-white">Orden #${ticket.ticket_id} Creada!</h4>
+          <p class="text-white mb-3">${res.body.mensaje}</p>
+          <a id="download-pdf" href="#" class="btn btn-primary"><i class="fa-solid fa-download me-2"></i>Descargar Ticket PDF</a>
+        </div>
+      `;
+      if (res.body.ticket_pdf_base64){
+        const a = document.getElementById('download-pdf');
+        a.href = 'data:application/pdf;base64,' + res.body.ticket_pdf_base64;
+        a.download = `Ticket_${ticket.ticket_id}.pdf`;
+      }
+      f.reset(); ctx.clearRect(0,0,canvas.width,canvas.height); resizeCanvas();
+    }).catch(err=> resDiv.innerHTML = `<div class="alert alert-danger glass-card border-0 text-white"><i class="fa-solid fa-triangle-exclamation me-2"></i>${err.message}</div>`);
+});
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- PWA Service Worker -->
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js')
+        .then(reg => console.log('SW registrado', reg.scope))
+        .catch(err => console.log('SW falló', err));
+    });
+  }
+</script>
+
+</body>
+</html>

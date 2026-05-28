@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Admin Panel - FixMaster Pro</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet">
+<script src="/auth_fetch.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  body {
+    background-color: #000;
+  }
+  .admin-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 250px;
+    background: #050505;
+    border-right: 1px solid rgba(255,255,255,0.05);
+    padding: 20px;
+    z-index: 1000;
+    transition: all 0.3s;
+  }
+  .admin-content {
+    margin-left: 250px;
+    padding: 30px;
+    transition: all 0.3s;
+  }
+  .nav-pills .nav-link {
+    color: #888;
+    border-radius: 12px;
+    margin-bottom: 8px;
+    padding: 12px 20px;
+    font-weight: 500;
+    text-align: left;
+  }
+  .nav-pills .nav-link.active {
+    background: rgba(0, 240, 255, 0.1);
+    color: var(--neon-cyan);
+    border: 1px solid rgba(0, 240, 255, 0.2);
+  }
+  .nav-pills .nav-link i {
+    width: 25px;
+  }
+  .glass-card {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 16px;
+  }
+  
+  @media (max-width: 768px) {
+    .admin-sidebar { transform: translateX(-100%); }
+    .admin-sidebar.show { transform: translateX(0); }
+    .admin-content { margin-left: 0; padding: 15px; }
+    .mobile-nav-toggle { display: block !important; }
+  }
+  .mobile-nav-toggle { display: none; }
+</style>
+
+<!-- PWA Meta Tags -->
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#050505">
+<link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3233/3233483.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+</head>
+<body>
+
+<!-- Toast Container -->
+<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1055;">
+  <div id="appToast" class="toast align-items-center text-bg-primary border-0" role="alert" aria-live="assertive" aria-atomic="true">
+    <div class="d-flex">
+      <div class="toast-body fw-bold" id="toastMessage"></div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+    </div>
+  </div>
+</div>
+
+<!-- Sidebar -->
+<div class="admin-sidebar" id="adminSidebar">
+  <div class="d-flex align-items-center mb-5 pb-3 border-bottom border-secondary">
+    <div class="d-flex align-items-center gap-2">
+      <button id="theme-toggle" class="btn btn-link text-white"><i class="fa-solid fa-sun"></i></button>
+      <i class="fa-regular fa-bell text-white" style="font-size: 1.2rem;"></i>
+    </div>
+    <i class="fa-solid fa-crown text-cyan fs-3 me-3"></i>
+    <h4 class="text-white mb-0 fw-bold">Admin Pro</h4>
+    <button class="btn btn-link text-white ms-auto mobile-nav-toggle p-0" onclick="document.getElementById('adminSidebar').classList.remove('show')">
+      <i class="fa-solid fa-times"></i>
+    </button>
+  </div>
+  
+  <ul class="nav nav-pills flex-column" id="adminTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link active w-100" id="tab-dashboard" data-bs-toggle="pill" data-bs-target="#content-dashboard" type="button"><i class="fa-solid fa-chart-pie"></i> Dashboard</button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link w-100" id="tab-sucursales" data-bs-toggle="pill" data-bs-target="#content-sucursales" type="button"><i class="fa-solid fa-store"></i> Sucursales</button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link w-100" id="tab-usuarios" data-bs-toggle="pill" data-bs-target="#content-usuarios" type="button"><i class="fa-solid fa-users-gear"></i> Usuarios</button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link w-100" id="tab-inventario" data-bs-toggle="pill" data-bs-target="#content-inventario" type="button"><i class="fa-solid fa-boxes-packing"></i> Traspasos</button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link w-100" id="tab-auditoria" data-bs-toggle="pill" data-bs-target="#content-auditoria" type="button"><i class="fa-solid fa-shield-halved"></i> Auditoría</button>
+    </li>
+    <li class="nav-item mt-5">
+      <button class="nav-link w-100 text-danger" onclick="cerrarSesion()"><i class="fa-solid fa-right-from-bracket"></i> Cerrar Sesión</button>
+    </li>
+  </ul>
+</div>
+
+<!-- Main Content -->
+<div class="admin-content">
+  <div class="d-flex align-items-center mb-4">
+    <button class="btn btn-link text-white me-3 mobile-nav-toggle p-0" onclick="document.getElementById('adminSidebar').classList.add('show')">
+      <i class="fa-solid fa-bars fs-4"></i>
+    </button>
+    <h2 class="text-white mb-0" id="page-title">Dashboard Global</h2>
+  </div>
+
+  <div class="tab-content" id="adminTabsContent">
+    
+    <!-- DASHBOARD -->
+    <div class="tab-pane fade show active" id="content-dashboard" role="tabpanel">
+      <div class="row g-4 mb-4">
+        <div class="col-md-4">
+          <div class="glass-card p-4">
+            <h6 class="text-muted">Filtro de Reportes</h6>
+            <select id="filtro-sucursal-reporte" class="form-select bg-dark text-white border-secondary mb-3">
+              <option value="">Todas las Sucursales</option>
+            </select>
+            <select id="filtro-rango-reporte" class="form-select bg-dark text-white border-secondary mb-3">
+              <option value="dia">Hoy</option>
+              <option value="semana">Esta Semana</option>
+              <option value="mes">Este Mes</option>
+            </select>
+            <button class="btn btn-cyan w-100 text-dark fw-bold" onclick="cargarReporte()"><i class="fa-solid fa-filter me-2"></i>Aplicar Filtro</button>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="glass-card p-4 text-center">
+            <h6 class="text-muted text-uppercase">Ingresos Totales</h6>
+            <h2 class="text-white fw-bold my-3" id="rep-ingresos">$0.00</h2>
+            <p class="text-success small mb-0"><i class="fa-solid fa-arrow-trend-up me-1"></i>Ventas Completadas</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="glass-card p-4 text-center border-purple" style="border-width: 2px;">
+            <i class="fa-solid fa-file-pdf text-purple fs-1 mb-3"></i>
+            <h6 class="text-white">Corte de Caja</h6>
+            <button class="btn btn-outline-light mt-2" onclick="descargarPDF()"><i class="fa-solid fa-download me-2"></i>Descargar PDF</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- SUCURSALES -->
+    <div class="tab-pane fade" id="content-sucursales" role="tabpanel">
+      <div class="row g-4">
+        <div class="col-md-4">
+          <div class="glass-card p-4">
+            <h5 class="text-cyan mb-4"><i class="fa-solid fa-plus me-2"></i>Nueva Sucursal</h5>
+            <form id="form-sucursal">
+              <div class="mb-3">
+                <label class="text-white form-label">Nombre de la Sucursal</label>
+                <input type="text" id="suc-nombre" class="form-control" placeholder="Ej: Sucursal Centro" required>
+              </div>
+              <div class="mb-4">
+                <label class="text-white form-label">Dirección (Opcional)</label>
+                <input type="text" id="suc-direccion" class="form-control" placeholder="Calle principal #123">
+              </div>
+              <button type="submit" class="btn btn-primary w-100">Crear Sucursal</button>
+            </form>
+          </div>
+        </div>
+        <div class="col-md-8">
+          <div class="glass-card p-4">
+            <h5 class="text-white mb-3">Lista de Sucursales</h5>
+            <div class="table-responsive">
+              <table class="table table-dark table-hover bg-transparent">
+                <thead>
+                  <tr>
+                    <th class="bg-transparent text-muted">ID</th>
+                    <th class="bg-transparent text-muted">Nombre</th>
+                    <th class="bg-transparent text-muted">Dirección</th>
+                  </tr>
+                </thead>
+                <tbody id="tabla-sucursales">
+                  <tr><td colspan="3" class="text-center bg-transparent"><i class="fa-solid fa-spinner fa-spin"></i></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- USUARIOS -->
+    <div class="tab-pane fade" id="content-usuarios" role="tabpanel">
+      <div class="row g-4">
+        <div class="col-md-4">
+          <div class="glass-card p-4">
+            <h5 class="text-pink mb-4"><i class="fa-solid fa-user-plus me-2"></i>Nuevo Usuario</h5>
+            <form id="form-user">
+              <div class="mb-3">
+                <label class="text-white form-label">Usuario</label>
+                <input type="text" id="nu-username" class="form-control" required>
+              </div>
+              <div class="mb-3">
+                <label class="text-white form-label">Contraseña</label>
+                <input type="password" id="nu-password" class="form-control" required>
+              </div>
+              <div class="mb-3">
+                <label class="text-white form-label">Rol</label>
+                <select id="nu-role" class="form-select">
+                  <option value="user">Vendedor / Técnico</option>
+                  <option value="admin">Administrador</option>
+                </select>
+              </div>
+              <div class="mb-4">
+                <label class="text-white form-label">Asignar a Sucursal</label>
+                <select id="nu-sucursal" class="form-select" required>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary w-100">Crear Cuenta</button>
+            </form>
+          </div>
+        </div>
+        <div class="col-md-8">
+          <div class="glass-card p-4">
+            <h5 class="text-white mb-3">Personal del Sistema</h5>
+            <div class="table-responsive">
+              <table class="table table-dark table-hover bg-transparent">
+                <thead>
+                  <tr>
+                    <th class="bg-transparent text-muted">Usuario</th>
+                    <th class="bg-transparent text-muted">Rol</th>
+                    <th class="bg-transparent text-muted">Sucursal</th>
+                    <th class="bg-transparent text-muted text-end">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="tabla-usuarios">
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- INVENTARIO / TRASPASOS -->
+    <div class="tab-pane fade" id="content-inventario" role="tabpanel">
+      <div class="row g-4">
+        <div class="col-md-5">
+          <div class="glass-card p-4 border-cyan" style="border-width: 2px;">
+            <h5 class="text-cyan mb-4"><i class="fa-solid fa-truck-fast me-2"></i>Realizar Traspaso</h5>
+            <form id="form-traspaso">
+              <div class="mb-3">
+                <label class="text-white form-label">Producto (Código o Nombre)</label>
+                <input type="text" id="tras-codigo" list="lista-productos" class="form-control" placeholder="Escanea o escribe" required>
+                <datalist id="lista-productos"></datalist>
+              </div>
+              <div class="row g-2 mb-3">
+                <div class="col-6">
+                  <label class="text-white form-label">Origen</label>
+                  <select id="tras-origen" class="form-select" required></select>
+                </div>
+                <div class="col-6">
+                  <label class="text-white form-label">Destino</label>
+                  <select id="tras-destino" class="form-select" required></select>
+                </div>
+              </div>
+              <div class="mb-4">
+                <label class="text-white form-label">Cantidad a Enviar</label>
+                <input type="number" id="tras-cantidad" class="form-control" min="1" required>
+              </div>
+              <button type="submit" class="btn btn-cyan text-dark fw-bold w-100"><i class="fa-solid fa-paper-plane me-2"></i>Ejecutar Traspaso</button>
+            </form>
+          </div>
+        </div>
+        <div class="col-md-7">
+          <div class="glass-card p-4">
+            <h5 class="text-white mb-3">Inventario Global (Consolidado)</h5>
+            <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+              <table class="table table-dark table-hover bg-transparent">
+                <thead>
+                  <tr>
+                    <th class="bg-transparent text-muted">Código</th>
+                    <th class="bg-transparent text-muted">Producto</th>
+                    <th class="bg-transparent text-muted text-center">Stock Total</th>
+                  </tr>
+                </thead>
+                <tbody id="tabla-inventario">
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- AUDITORIA -->
+    <div class="tab-pane fade" id="content-auditoria" role="tabpanel">
+      <div class="glass-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <h5 class="text-white mb-0"><i class="fa-solid fa-camera-security text-danger me-2"></i>Registro de Actividad</h5>
+          <button class="btn btn-sm btn-outline-light" onclick="cargarAuditoria()"><i class="fa-solid fa-rotate-right"></i> Refrescar</button>
+        </div>
+        <div class="table-responsive" style="max-height: 600px; overflow-y: auto;">
+          <table class="table table-dark table-hover bg-transparent text-sm">
+            <thead>
+              <tr>
+                <th class="bg-transparent text-light">Fecha/Hora</th>
+                <th class="bg-transparent text-light">Usuario</th>
+                <th class="bg-transparent text-light">Sucursal</th>
+                <th class="bg-transparent text-light">Acción</th>
+                <th class="bg-transparent text-light">Detalle</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-auditoria">
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    
+  </div>
+</div>
+
+<script>
+const API_BASE = '/api';
+const USER = JSON.parse(localStorage.getItem('fixmaster_user') || '{}');
+
+function mostrarNotificacion(mensaje, tipo = 'success') {
+  const toastEl = document.getElementById('appToast');
+  const toastMsg = document.getElementById('toastMessage');
+  toastEl.className = `toast align-items-center text-bg-${tipo === 'success' ? 'success' : 'danger'} border-0`;
+  toastMsg.innerHTML = mensaje;
+  const toast = new bootstrap.Toast(toastEl, { delay: 3000 });
+  toast.show();
+}
+
+if(USER.role !== 'admin') {
+  mostrarNotificacion('Acceso Denegado. Redirigiendo...', 'danger');
+  setTimeout(() => window.location.href = '/', 1500);
+}
+
+function cerrarSesion(){
+  localStorage.removeItem('fixmaster_token');
+  localStorage.removeItem('fixmaster_user');
+  window.location.href = '/login.html';
+}
+
+// Actualizar el Título de la página al cambiar de Tab
+document.querySelectorAll('button[data-bs-toggle="pill"]').forEach(btn => {
+  btn.addEventListener('shown.bs.tab', e => {
+    document.getElementById('page-title').innerText = e.target.innerText;
+  });
+});
+
+// Cargas Iniciales
+async function cargarDatosGlobales() {
+  await cargarSucursales();
+  cargarReporte();
+  cargarUsuarios();
+  cargarInventario();
+  cargarAuditoria();
+}
+
+// ---------------- SUCURSALES ----------------
+async function cargarSucursales() {
+  const res = await fetch(`${API_BASE}/sucursales`);
+  const data = await res.json();
+  
+  // Llenar tabla
+  const tbody = document.getElementById('tabla-sucursales');
+  tbody.innerHTML = '';
+  
+  // Llenar selects
+  const selects = [
+    document.getElementById('filtro-sucursal-reporte'),
+    document.getElementById('nu-sucursal'),
+    document.getElementById('tras-origen'),
+    document.getElementById('tras-destino')
+  ];
+  
+  // Limpiar selects (dejando opciones default si las hay)
+  selects.forEach(s => {
+    if(s.id !== 'filtro-sucursal-reporte') s.innerHTML = '';
+    else s.innerHTML = '<option value="">Todas las Sucursales</option>';
+  });
+
+  data.forEach(s => {
+    // Tabla
+    tbody.innerHTML += `<tr>
+      <td class="bg-transparent align-middle text-cyan fw-bold">${s.sucursal_id}</td>
+      <td class="bg-transparent align-middle text-white">${s.nombre}</td>
+      <td class="bg-transparent align-middle text-muted">${s.direccion || '-'}</td>
+    </tr>`;
+    
+    // Selects
+    selects.forEach(sel => {
+      sel.innerHTML += `<option value="${s.sucursal_id}">${s.nombre} (${s.sucursal_id})</option>`;
+    });
+  });
+}
+
+document.getElementById('form-sucursal').addEventListener('submit', async(e)=>{
+  e.preventDefault();
+  const payload = {
+    nombre: document.getElementById('suc-nombre').value,
+    direccion: document.getElementById('suc-direccion').value
+  };
+  const res = await fetch(`${API_BASE}/sucursales`, {method: 'POST', body: JSON.stringify(payload)});
+  if(res.ok) {
+    mostrarNotificacion("Sucursal Creada!");
+    e.target.reset();
+    cargarSucursales();
+  } else {
+    mostrarNotificacion((await res.json()).error, 'danger');
+  }
+});
+
+// ---------------- DASHBOARD / REPORTES ----------------
+async function cargarReporte() {
+  const rango = document.getElementById('filtro-rango-reporte').value;
+  const suc = document.getElementById('filtro-sucursal-reporte').value;
+  
+  let url = `${API_BASE}/reportes/corte?rango=${rango}`;
+  if(suc) url += `&sucursal_id=${suc}`;
+  
+  const res = await fetch(url);
+  const data = await res.json();
+  
+  document.getElementById('rep-ingresos').innerText = `$${(data.ventas_total || 0).toLocaleString()}`;
+}
+
+function descargarPDF() {
+  const rango = document.getElementById('filtro-rango-reporte').value;
+  const suc = document.getElementById('filtro-sucursal-reporte').value;
+  
+  let url = `${API_BASE}/reportes/corte/pdf?rango=${rango}`;
+  if(suc) url += `&sucursal_id=${suc}`;
+  
+  // Hacemos fetch manual para enviarlo como blob con el token
+  fetch(url)
+    .then(r => r.blob())
+    .then(blob => {
+      const urlBlob = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = urlBlob;
+      a.download = `Reporte_${rango}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    });
+}
+
+// ---------------- USUARIOS ----------------
+async function cargarUsuarios() {
+  const res = await fetch(`${API_BASE}/usuarios`);
+  const users = await res.json();
+  const tbody = document.getElementById('tabla-usuarios');
+  tbody.innerHTML = '';
+  
+  users.forEach(u => {
+    const roleBadge = u.role === 'admin' ? '<span class="badge bg-danger">Admin</span>' : '<span class="badge bg-info text-dark">Vendedor</span>';
+    tbody.innerHTML += `<tr>
+      <td class="bg-transparent align-middle text-white fw-bold">${u.username}</td>
+      <td class="bg-transparent align-middle">${roleBadge}</td>
+      <td class="bg-transparent align-middle text-cyan"><i class="fa-solid fa-location-dot me-2"></i>${u.sucursal_id}</td>
+      <td class="bg-transparent align-middle text-end">
+        ${u.username === USER.username ? '' : `<button class="btn btn-sm btn-outline-danger" onclick="eliminarUsuario('${u.usuario_id}')"><i class="fa-solid fa-trash"></i></button>`}
+      </td>
+    </tr>`;
+  });
+}
+
+document.getElementById('form-user').addEventListener('submit', async(e)=>{
+  e.preventDefault();
+  const payload = {
+    username: document.getElementById('nu-username').value,
+    password: document.getElementById('nu-password').value,
+    role: document.getElementById('nu-role').value,
+    sucursal_id: document.getElementById('nu-sucursal').value
+  };
+  const res = await fetch(`${API_BASE}/usuarios`, {method: 'POST', body: JSON.stringify(payload)});
+  if(res.ok) {
+    mostrarNotificacion("Usuario Creado!");
+    e.target.reset();
+    cargarUsuarios();
+  } else {
+    mostrarNotificacion((await res.json()).error, 'danger');
+  }
+});
+
+async function eliminarUsuario(id){
+  if(confirm("¿Eliminar usuario?")){
+    await fetch(`${API_BASE}/usuarios/${id}`, {method: 'DELETE'});
+    cargarUsuarios();
+  }
+}
+
+// ---------------- INVENTARIO Y TRASPASOS ----------------
+async function cargarInventario() {
+  const res = await fetch(`${API_BASE}/inventario`);
+  const data = await res.json();
+  const tbody = document.getElementById('tabla-inventario');
+  const datalist = document.getElementById('lista-productos');
+  tbody.innerHTML = '';
+  datalist.innerHTML = '';
+  
+  data.forEach(p => {
+    datalist.innerHTML += `<option value="${p.nombre}">${p.codigo_barras}</option>`;
+    tbody.innerHTML += `<tr>
+      <td class="bg-transparent align-middle text-muted">${p.codigo_barras}</td>
+      <td class="bg-transparent align-middle text-white">${p.nombre}</td>
+      <td class="bg-transparent align-middle text-center text-success fw-bold">${p.stock}</td>
+    </tr>`;
+  });
+}
+
+document.getElementById('form-traspaso').addEventListener('submit', async(e)=>{
+  e.preventDefault();
+  const payload = {
+    codigo_barras: document.getElementById('tras-codigo').value,
+    origen: document.getElementById('tras-origen').value,
+    destino: document.getElementById('tras-destino').value,
+    cantidad: parseInt(document.getElementById('tras-cantidad').value)
+  };
+  if(payload.origen === payload.destino) return mostrarNotificacion("Origen y destino deben ser diferentes", 'danger');
+  
+  const res = await fetch(`${API_BASE}/inventario/traspaso`, {method: 'POST', body: JSON.stringify(payload)});
+  if(res.ok) {
+    mostrarNotificacion("Traspaso Ejecutado!");
+    e.target.reset();
+    cargarInventario();
+    cargarAuditoria();
+  } else {
+    mostrarNotificacion((await res.json()).error, 'danger');
+  }
+});
+
+// ---------------- AUDITORIA ----------------
+async function cargarAuditoria() {
+  const res = await fetch(`${API_BASE}/auditoria`);
+  const data = await res.json();
+  const tbody = document.getElementById('tabla-auditoria');
+  tbody.innerHTML = '';
+  
+  data.forEach(log => {
+    const d = new Date(log.fecha);
+    tbody.innerHTML += `<tr>
+      <td class="bg-transparent align-middle text-light" style="white-space: nowrap">${d.toLocaleString()}</td>
+      <td class="bg-transparent align-middle text-info">${log.usuario}</td>
+      <td class="bg-transparent align-middle text-warning">${log.sucursal_id}</td>
+      <td class="bg-transparent align-middle text-white fw-bold">${log.accion}</td>
+      <td class="bg-transparent align-middle text-light">${log.detalle}</td>
+    </tr>`;
+  });
+}
+
+// Init
+window.onload = cargarDatosGlobales;
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- PWA Service Worker -->
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js')
+        .then(reg => console.log('SW registrado', reg.scope))
+        .catch(err => console.log('SW falló', err));
+    });
+  }
+</script>
+
+</body>
+</html>

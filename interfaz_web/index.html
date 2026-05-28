@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Panel - FixMaster Pro</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="style.css" rel="stylesheet">
+<script src="/auth_fetch.js"></script>
+
+<!-- PWA Meta Tags -->
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#050505">
+<link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3233/3233483.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+</head>
+<body>
+
+<!-- Offcanvas Menu -->
+<div class="offcanvas offcanvas-start" tabindex="-1" id="sidebarMenu" style="background-color: #050505; border-right: 1px solid rgba(255,255,255,0.1);">
+  <div class="offcanvas-header border-bottom" style="border-color: rgba(255,255,255,0.1) !important;">
+    <h5 class="offcanvas-title text-white fw-bold"><i class="fa-solid fa-mobile-screen text-cyan me-2"></i>FixMaster</h5>
+    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+  </div>
+  <div class="offcanvas-body p-0">
+    <div class="list-group list-group-flush" style="background: transparent;">
+      <a href="/" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-house me-3" style="width:20px;"></i> Inicio</a>
+      <a href="/clientes.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-users me-3" style="width:20px;"></i> Clientes</a>
+      <a href="/ventas.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-cash-register me-3" style="width:20px;"></i> Ventas</a>
+      <a href="/reparaciones.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-screwdriver-wrench me-3" style="width:20px;"></i> Ordenes</a>
+      <a href="/calendario.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-calendar-alt me-3" style="width:20px;"></i> Calendario</a>
+      
+      <a href="#reportesSubmenu" data-bs-toggle="collapse" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3 d-flex justify-content-between align-items-center">
+        <span><i class="fa-solid fa-chart-line me-3" style="width:20px;"></i> Reportes</span>
+        <i class="fa-solid fa-chevron-down" style="font-size:0.8rem"></i>
+      </a>
+      <div class="collapse" id="reportesSubmenu">
+        <a href="/reportes.html" class="list-group-item list-group-item-action text-muted bg-transparent border-0 py-2 ps-5">Ingresos</a>
+        <a href="/reportes.html" class="list-group-item list-group-item-action text-white border-0 py-2 ps-5" style="background: var(--neon-purple); border-radius: 0 20px 20px 0; margin-right: 15px;">Historial de pagos</a>
+        <a href="/reportes.html" class="list-group-item list-group-item-action text-muted bg-transparent border-0 py-2 ps-5">Ordenes por estatus</a>
+        <a href="/reportes.html" class="list-group-item list-group-item-action text-muted bg-transparent border-0 py-2 ps-5">Analisis de Equipos</a>
+        <a href="/inventario.html" class="list-group-item list-group-item-action text-muted bg-transparent border-0 py-2 ps-5">Stock de productos</a>
+      </div>
+
+      <a href="/reportes.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-chart-line me-3" style="width:20px;"></i> Reportes</a>
+      <a href="/inventario.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-box me-3" style="width:20px;"></i> Prod-Serv</a>
+      <a href="/usuarios.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3" id="menu-usuarios" style="display:none;"><i class="fa-solid fa-user-shield me-3" style="width:20px;"></i> Usuarios (Admin)</a>
+      <a href="/configuracion.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-gear me-3" style="width:20px;"></i> Configuracion</a>
+      <a href="/escaner_mostrador.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-barcode me-3" style="width:20px;"></i> Buscar codigo</a>
+      <a href="#" onclick="cerrarSesion()" class="list-group-item list-group-item-action text-danger bg-transparent border-0 py-3 mt-4"><i class="fa-solid fa-right-from-bracket me-3" style="width:20px;"></i> Cerrar Sesión</a>
+    </div>
+  </div>
+</div>
+
+
+<div class="container py-3">
+  <!-- Top Header -->
+  <div class="top-header">
+    <button class="btn btn-link text-white p-0 me-3" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu"><i class="fa-solid fa-bars" style="font-size: 1.5rem;"></i></button>
+      <div class="brand-title">
+      <div class="brand-icon"><i class="fa-solid fa-user"></i></div>
+      FixMaster Pro
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <button id="theme-toggle" class="btn btn-link text-white"><i class="fa-solid fa-sun"></i></button>
+      <i class="fa-regular fa-bell text-muted" style="font-size: 1.2rem;"></i>
+    </div>
+  </div>
+
+  <h1 class="mb-4">Resumen General</h1>
+  
+  <div id="branch-selector" class="mb-4" style="display: none;">
+    <div class="d-flex flex-wrap gap-2" id="branch-pills">
+        <!-- Píldoras generadas dinámicamente -->
+    </div>
+  </div>
+
+  <div id="alertas" class="mb-4"></div>
+  
+  <div class="row g-4 pb-5">
+    <!-- Ventas Card -->
+    <div class="col-6 col-md-3">
+      <div class="card glass-card h-100" style="border-color: var(--neon-cyan);">
+        <div class="card-body text-center">
+          <i class="fa-solid fa-sack-dollar mb-2" style="font-size: 2rem; color: var(--neon-cyan);"></i>
+          <h6 class="text-white">Ingresos Hoy</h6>
+          <h3 id="dash-ingresos" class="text-cyan mb-0">$0.00</h3>
+          <small class="text-muted"><span id="dash-ventas-count">0</span> ventas</small>
+        </div>
+      </div>
+    </div>
+    <!-- Reparaciones Card -->
+    <div class="col-6 col-md-3">
+      <div class="card glass-card h-100" style="border-color: var(--neon-pink);">
+        <div class="card-body text-center">
+          <i class="fa-solid fa-mobile-retro mb-2" style="font-size: 2rem; color: var(--neon-pink);"></i>
+          <h6 class="text-white">Equipos Hoy</h6>
+          <h3 id="dash-reparaciones" class="text-pink mb-0">0</h3>
+          <small class="text-muted">ingresos nuevos</small>
+        </div>
+      </div>
+    </div>
+    <!-- Listos Card -->
+    <div class="col-6 col-md-3">
+      <div class="card glass-card h-100" style="border-color: #00ffaa;">
+        <div class="card-body text-center">
+          <i class="fa-solid fa-check-double mb-2" style="font-size: 2rem; color: #00ffaa;"></i>
+          <h6 class="text-white">Listos para Entregar</h6>
+          <h3 id="dash-listos" class="mb-0" style="color: #00ffaa;">0</h3>
+          <small class="text-muted">equipos</small>
+        </div>
+      </div>
+    </div>
+    <!-- Alertas Card -->
+    <div class="col-6 col-md-3">
+      <div class="card glass-card h-100" style="border-color: #ffaa00;">
+        <div class="card-body text-center">
+          <i class="fa-solid fa-triangle-exclamation mb-2" style="font-size: 2rem; color: #ffaa00;"></i>
+          <h6 class="text-white">Alertas Stock</h6>
+          <h3 id="dash-alertas" class="mb-0" style="color: #ffaa00;">0</h3>
+          <small class="text-muted">productos bajos</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+  <a href="/" class="nav-item active">
+    <i class="fa-solid fa-border-all"></i>
+    <span>Inicio</span>
+  </a>
+  <a href="/ventas.html" class="nav-item">
+    <i class="fa-solid fa-cash-register"></i>
+    <span>Ventas</span>
+  </a>
+  <a href="/reparaciones.html" class="nav-item">
+    <i class="fa-solid fa-screwdriver-wrench"></i>
+    <span>Ordenes</span>
+  </a>
+  <a href="/inventario.html" class="nav-item">
+    <i class="fa-solid fa-box"></i>
+    <span>Inventario</span>
+  </a>
+  <a href="/configuracion.html" class="nav-item">
+    <i class="fa-solid fa-bars"></i>
+    <span>Mas</span>
+  </a>
+</nav>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const TOKEN = localStorage.getItem('fixmaster_token');
+if(!TOKEN) window.location.href = '/login.html';
+
+const USER = JSON.parse(localStorage.getItem('fixmaster_user') || '{}');
+if(USER.role === 'admin'){
+  document.getElementById('menu-usuarios').style.display = 'block';
+}
+
+function cerrarSesion(){
+  localStorage.removeItem('fixmaster_token');
+  localStorage.removeItem('fixmaster_user');
+  window.location.href = '/login.html';
+}
+
+const API_BASE = '/api';
+
+function renderSummary(data){
+  const bellContainer = document.querySelector('.fa-bell').parentElement;
+  
+  // If the dropdown hasn't been created yet, let's wrap the bell
+  if (!document.getElementById('alertas-dropdown')) {
+      const bellIcon = document.querySelector('.fa-bell');
+      bellIcon.parentElement.classList.add('dropdown');
+      bellIcon.parentElement.innerHTML = `
+        <button class="btn btn-link text-muted p-0 position-relative" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="text-decoration: none;">
+          <i class="fa-regular fa-bell" style="font-size: 1.2rem; color: var(--text-main);"></i>
+          <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.55rem; display:none;" id="bell-badge">0</span>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end shadow border-0" style="background: var(--bg-card); min-width: 320px;" id="alertas-dropdown">
+        </ul>
+      `;
+  }
+  
+  const dropdown = document.getElementById('alertas-dropdown');
+  const badge = document.getElementById('bell-badge');
+  dropdown.innerHTML = '<li><h6 class="dropdown-header text-muted">Notificaciones</h6></li>';
+  let count = 0;
+  
+  if (data.stock_alerts && data.stock_alerts.length){
+    data.stock_alerts.slice(0,5).forEach(s => {
+      count++;
+      dropdown.innerHTML += `<li><a class="dropdown-item py-2" href="/inventario.html" style="color: var(--neon-pink);"><i class="fa-solid fa-triangle-exclamation me-2"></i> Stock Bajo: ${s.nombre} (${s.stock})</a></li>`;
+    });
+  }
+  
+  if (data.long_waiting_reparaciones && data.long_waiting_reparaciones.length){
+    count++;
+    dropdown.innerHTML += `<li><a class="dropdown-item py-2" href="/reparaciones.html" style="color: #ffaa00;"><i class="fa-solid fa-clock me-2"></i> Ordenes demoradas (>7 dias): ${data.long_waiting_reparaciones.length}</a></li>`;
+  }
+
+  if (count === 0) {
+    dropdown.innerHTML += `<li><div class="dropdown-item text-center text-muted small py-2">Sin notificaciones nuevas</div></li>`;
+    badge.style.display = 'none';
+  } else {
+    badge.style.display = 'block';
+    badge.innerText = count;
+  }
+  
+  // Remove the old inline alerts div entirely so it's not invasive
+  const oldAlerts = document.getElementById('alertas');
+  if(oldAlerts) oldAlerts.style.display = 'none';
+
+  // Update dashboard metrics
+  document.getElementById('dash-ingresos').innerText = `$${(data.ventas_total||0).toFixed(2)}`;
+  document.getElementById('dash-ventas-count').innerText = data.ventas_count || 0;
+  document.getElementById('dash-reparaciones').innerText = data.reparaciones_today_count || 0;
+  document.getElementById('dash-listos').innerText = (data.reparaciones_ready || []).length;
+  document.getElementById('dash-alertas').innerText = (data.stock_alerts || []).length;
+}
+
+let currentSucursal = 'GLOBAL';
+
+function loadSummary(sucursal = 'GLOBAL'){
+  currentSucursal = sucursal;
+  document.querySelectorAll('.branch-pill').forEach(btn => {
+      if(btn.dataset.suc === sucursal) {
+          btn.classList.remove('btn-outline-light');
+          btn.classList.add('btn-cyan');
+          btn.style.backgroundColor = 'var(--neon-cyan)';
+          btn.style.color = '#000';
+          btn.style.borderColor = 'var(--neon-cyan)';
+      } else {
+          btn.classList.add('btn-outline-light');
+          btn.classList.remove('btn-cyan');
+          btn.style.backgroundColor = 'transparent';
+          btn.style.color = 'white';
+          btn.style.borderColor = 'rgba(255,255,255,0.2)';
+      }
+  });
+
+  fetch(`${API_BASE}/dashboard/summary?sucursal=${sucursal}`)
+    .then(r=>r.json())
+    .then(data=> renderSummary(data))
+    .catch(e=> console.error('No se pudo cargar resumen', e));
+}
+
+function loadBranches() {
+    fetch(`${API_BASE}/sucursales`)
+      .then(r=>r.json())
+      .then(data => {
+          const container = document.getElementById('branch-pills');
+          document.getElementById('branch-selector').style.display = 'block';
+          
+          let html = `<button class="btn btn-cyan branch-pill rounded-pill px-4" data-suc="GLOBAL" onclick="loadSummary('GLOBAL')" style="background-color: var(--neon-cyan); color: #000; border-color: var(--neon-cyan);">Global</button>`;
+          data.forEach(s => {
+              html += `<button class="btn btn-outline-light branch-pill rounded-pill px-4" data-suc="${s.sucursal_id}" onclick="loadSummary('${s.sucursal_id}')" style="border-color: rgba(255,255,255,0.2);">${s.nombre}</button>`;
+          });
+          container.innerHTML = html;
+      });
+}
+
+window.onload = function(){ 
+    if(USER.role === 'admin') {
+        loadBranches();
+    }
+    loadSummary('GLOBAL'); 
+};
+</script>
+
+<!-- PWA Service Worker -->
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js')
+        .then(reg => console.log('SW registrado', reg.scope))
+        .catch(err => console.log('SW falló', err));
+    });
+  }
+</script>
+
+</body>
+</html>

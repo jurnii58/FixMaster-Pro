@@ -1,0 +1,17 @@
+{
+  "name": "FixMaster Pro",
+  "short_name": "FixMaster",
+  "description": "Sistema de gestión de taller de celulares e inventario",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#050505",
+  "theme_color": "#b100ff",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/3233/3233483.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

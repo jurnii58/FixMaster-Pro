@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Cotizaciones - FixMaster Pro</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet">
+<style>
+  .quote-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-left: 4px solid var(--neon-cyan);
+    border-radius: 12px;
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+    transition: all 0.3s;
+  }
+  .quote-card:hover {
+    background: rgba(0, 240, 255, 0.05);
+    border-color: var(--neon-cyan);
+  }
+</style>
+<script src="/auth_fetch.js"></script>
+
+<!-- PWA Meta Tags -->
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#050505">
+<link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3233/3233483.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+</head>
+<body>
+
+<!-- Offcanvas Menu -->
+<div class="offcanvas offcanvas-start" tabindex="-1" id="sidebarMenu" style="background-color: #050505; border-right: 1px solid rgba(255,255,255,0.1);">
+  <div class="offcanvas-header border-bottom" style="border-color: rgba(255,255,255,0.1) !important;">
+    <h5 class="offcanvas-title text-white fw-bold"><i class="fa-solid fa-mobile-screen text-cyan me-2"></i>FixMaster</h5>
+    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+  </div>
+  <div class="offcanvas-body p-0">
+    <div class="list-group list-group-flush" style="background: transparent;">
+      <a href="/" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-house me-3" style="width:20px;"></i> Inicio</a>
+      <a href="/clientes.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-users me-3" style="width:20px;"></i> Clientes</a>
+      <a href="/ventas.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-cash-register me-3" style="width:20px;"></i> Ventas</a>
+      <a href="/reparaciones.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-screwdriver-wrench me-3" style="width:20px;"></i> Ordenes</a>
+      <a href="/calendario.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-calendar-alt me-3" style="width:20px;"></i> Calendario</a>
+      
+      <a href="#reportesSubmenu" data-bs-toggle="collapse" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3 d-flex justify-content-between align-items-center">
+        <span><i class="fa-solid fa-chart-line me-3" style="width:20px;"></i> Reportes</span>
+        <i class="fa-solid fa-chevron-down" style="font-size:0.8rem"></i>
+      </a>
+      <div class="collapse" id="reportesSubmenu">
+        <a href="/reportes.html" class="list-group-item list-group-item-action text-muted bg-transparent border-0 py-2 ps-5">Ingresos</a>
+        <a href="/reportes.html" class="list-group-item list-group-item-action text-white border-0 py-2 ps-5" style="background: var(--neon-purple); border-radius: 0 20px 20px 0; margin-right: 15px;">Historial de pagos</a>
+        <a href="/reportes.html" class="list-group-item list-group-item-action text-muted bg-transparent border-0 py-2 ps-5">Ordenes por estatus</a>
+        <a href="/reportes.html" class="list-group-item list-group-item-action text-muted bg-transparent border-0 py-2 ps-5">Analisis de Equipos</a>
+        <a href="/inventario.html" class="list-group-item list-group-item-action text-muted bg-transparent border-0 py-2 ps-5">Stock de productos</a>
+      </div>
+
+      <a href="/inventario.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-box me-3" style="width:20px;"></i> Prod-Serv</a>
+      <a href="/configuracion.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-gear me-3" style="width:20px;"></i> Configuracion</a>
+      <a href="/escaner_mostrador.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-barcode me-3" style="width:20px;"></i> Buscar codigo</a>
+      <a href="#" onclick="cerrarSesion()" class="list-group-item list-group-item-action text-danger bg-transparent border-0 py-3 mt-4"><i class="fa-solid fa-right-from-bracket me-3" style="width:20px;"></i> Cerrar Sesión</a>
+    </div>
+  </div>
+</div>
+
+
+<div class="container py-3 pb-5 mb-5">
+  <div class="top-header border-0">
+    <button class="btn btn-link text-white p-0 me-3" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu"><i class="fa-solid fa-bars" style="font-size: 1.5rem;"></i></button>
+      <div class="brand-title">
+      <div class="brand-icon"><i class="fa-solid fa-user"></i></div>
+      FixMaster Pro
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <button id="theme-toggle" class="btn btn-link text-white"><i class="fa-solid fa-sun"></i></button>
+      <i class="fa-regular fa-bell text-muted" style="font-size: 1.2rem;"></i>
+    </div>
+  </div>
+
+  <h1 class="mb-4 text-cyan">Cotizaciones y Presupuestos</h1>
+
+  <div class="row g-4">
+    <!-- Form -->
+    <div class="col-md-5">
+      <div class="glass-card card">
+        <div class="card-body">
+          <h5 class="text-pink mb-4"><i class="fa-solid fa-file-invoice-dollar me-2"></i>Crear Cotizacion Formal</h5>
+          <form id="form-cot">
+            <div class="mb-3">
+              <label class="form-label text-white">Nombre del Cliente</label>
+              <input name="cliente_nombre" id="cliente_nombre" class="form-control" placeholder="Nombre">
+            </div>
+            <div class="mb-3">
+              <label class="form-label text-white">Telefono</label>
+              <input name="cliente_telefono" id="cliente_telefono" class="form-control" placeholder="Telefono">
+            </div>
+            <div class="mb-3">
+              <label class="form-label text-white">Equipo</label>
+              <input name="equipo_descripcion" id="equipo_descripcion" class="form-control" placeholder="Marca/Modelo">
+            </div>
+            <div class="mb-3">
+              <label class="form-label text-white">Fallas / Notas</label>
+              <textarea id="items" class="form-control" placeholder="Describe el problema o partes necesarias..." rows="3"></textarea>
+            </div>
+            <div class="mb-4">
+              <label class="form-label text-white">Precio Estimado ($)</label>
+              <input id="presupuesto" type="number" step="0.01" class="form-control" placeholder="0.00">
+            </div>
+            <button class="btn btn-primary w-100"><i class="fa-solid fa-paper-plane me-2"></i>Generar Cotizacion</button>
+          </form>
+          <div id="res-cot" class="mt-3"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- List -->
+    <div class="col-md-7">
+      <h5 class="text-white mb-3"><i class="fa-solid fa-clock-rotate-left me-2"></i>Cotizaciones Recientes</h5>
+      <div id="lista-cots"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+  <a href="/" class="nav-item">
+    <i class="fa-solid fa-border-all"></i>
+    <span>Inicio</span>
+  </a>
+  <a href="/ventas.html" class="nav-item">
+    <i class="fa-solid fa-cash-register"></i>
+    <span>Ventas</span>
+  </a>
+  <a href="/reparaciones.html" class="nav-item">
+    <i class="fa-solid fa-screwdriver-wrench"></i>
+    <span>Ordenes</span>
+  </a>
+  <a href="/inventario.html" class="nav-item">
+    <i class="fa-solid fa-box"></i>
+    <span>Inventario</span>
+  </a>
+  <a href="/configuracion.html" class="nav-item active">
+    <i class="fa-solid fa-file-contract"></i>
+    <span>Cotizaciones</span>
+  </a>
+</nav>
+
+<script>
+const API_BASE = '/api';
+
+document.getElementById('form-cot').addEventListener('submit', e=>{
+  e.preventDefault();
+  const payload = {
+    cliente: { nombre: document.getElementById('cliente_nombre').value, telefono: document.getElementById('cliente_telefono').value },
+    equipo: { descripcion: document.getElementById('equipo_descripcion').value },
+    items: [],
+    presupuesto: parseFloat(document.getElementById('presupuesto').value || 0)
+  };
+  const itemsText = document.getElementById('items').value.trim();
+  if (itemsText){
+    try{ payload.items = JSON.parse(itemsText); } catch(e){ payload.items = [itemsText]; }
+  }
+  fetch(`${API_BASE}/cotizaciones/nueva`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) })
+    .then(r=>r.json().then(j=>({ok:r.ok, body:j}))).then(res=>{
+      if (!res.ok) throw new Error(res.body.error || 'Error');
+      document.getElementById('res-cot').innerHTML = `<div class="alert alert-success glass-card text-white border-0 mt-3">Cotizacion #${res.body.cotizacion.cotizacion_id} creada!</div>`;
+      cargarCotizaciones();
+      e.target.reset();
+    }).catch(err=> document.getElementById('res-cot').innerHTML = `<div class="alert alert-danger glass-card text-white border-0 mt-3">${err.message}</div>`);
+});
+
+function cargarCotizaciones(){
+  fetch(`${API_BASE}/cotizaciones`).then(r=>r.json()).then(data=>{
+    const container = document.getElementById('lista-cots'); 
+    container.innerHTML = '';
+    if (data.length === 0) container.innerHTML = '<p class="text-muted">No hay cotizaciones generadas aun.</p>';
+    
+    data.slice().reverse().forEach(c=>{
+      const div = document.createElement('div'); 
+      div.className = 'quote-card';
+      div.innerHTML = `
+        <div class="d-flex justify-content-between mb-2">
+          <strong class="text-cyan">Cotizacion #${c.cotizacion_id}</strong>
+          <span class="badge bg-dark border border-secondary">$${(c.presupuesto||0).toFixed(2)}</span>
+        </div>
+        <div class="text-white mb-3"><i class="fa-solid fa-user me-2"></i>${c.cliente?.nombre||'Sin nombre'}</div>
+        <button class=\"btn btn-sm btn-outline-info btn-convertir w-100\" data-id=\"${c.cotizacion_id}\">
+          <i class="fa-solid fa-wand-magic-sparkles me-2"></i>Convertir a Orden de Reparacion
+        </button>
+      `;
+      container.appendChild(div);
+    });
+    
+    document.querySelectorAll('.btn-convertir').forEach(b=> b.addEventListener('click', ()=>{
+      const id = b.dataset.id;
+      if (!confirm('Convertir esta cotizacion en una orden de reparacion activa?')) return;
+      fetch(`${API_BASE}/cotizaciones/convertir/${id}`, { method:'POST' })
+        .then(r=>r.json().then(j=>({ok:r.ok, body:j}))).then(res=>{
+          if (!res.ok) throw new Error(res.body.error||'Error');
+          alert('Convertida a Ticket de Orden: ' + res.body.ticket.ticket_id);
+          cargarCotizaciones();
+        }).catch(err=> alert(err.message));
+    }));
+  });
+}
+
+window.onload = cargarCotizaciones;
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- PWA Service Worker -->
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js')
+        .then(reg => console.log('SW registrado', reg.scope))
+        .catch(err => console.log('SW falló', err));
+    });
+  }
+</script>
+
+</body>
+</html>

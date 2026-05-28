@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Calendario - FixMaster Pro</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet">
+<script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js'></script>
+<style>
+  /* FullCalendar Theme Overrides */
+  .fc-theme-standard td, .fc-theme-standard th { border-color: rgba(128,128,128,0.2); }
+  .fc-col-header-cell-cushion, .fc-daygrid-day-number { color: var(--text-main); text-decoration: none; }
+  .fc-day-today { background: rgba(0, 240, 255, 0.1) !important; }
+  .fc-event {
+    background: var(--gradient-primary);
+    border: none;
+    border-radius: 4px;
+    padding: 2px 4px;
+    color: white !important; /* Always white on colored event background */
+  }
+  .fc-button-primary {
+    background: transparent !important;
+    border: 1px solid rgba(128,128,128,0.3) !important;
+    color: var(--text-main) !important;
+  }
+  .fc-button-primary:hover { background: rgba(128,128,128,0.1) !important; }
+  .fc-button-active { background: var(--neon-purple) !important; border-color: var(--neon-purple) !important; color: white !important; }
+</style>
+<script src="/auth_fetch.js"></script>
+
+<!-- PWA Meta Tags -->
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#050505">
+<link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3233/3233483.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+</head>
+<body>
+
+<!-- Offcanvas Menu -->
+<div class="offcanvas offcanvas-start" tabindex="-1" id="sidebarMenu" style="background-color: #050505; border-right: 1px solid rgba(255,255,255,0.1);">
+  <div class="offcanvas-header border-bottom" style="border-color: rgba(255,255,255,0.1) !important;">
+    <h5 class="offcanvas-title text-white fw-bold"><i class="fa-solid fa-mobile-screen text-cyan me-2"></i>FixMaster</h5>
+    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+  </div>
+  <div class="offcanvas-body p-0">
+    <div class="list-group list-group-flush" style="background: transparent;">
+      <a href="/" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-house me-3" style="width:20px;"></i> Inicio</a>
+      <a href="/clientes.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-users me-3" style="width:20px;"></i> Clientes</a>
+      <a href="/ventas.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-cash-register me-3" style="width:20px;"></i> Ventas</a>
+      <a href="/reparaciones.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-screwdriver-wrench me-3" style="width:20px;"></i> Ordenes</a>
+      <a href="/calendario.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-calendar-alt me-3" style="width:20px;"></i> Calendario</a>
+      
+      <a href="#reportesSubmenu" data-bs-toggle="collapse" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3 d-flex justify-content-between align-items-center">
+        <span><i class="fa-solid fa-chart-line me-3" style="width:20px;"></i> Reportes</span>
+        <i class="fa-solid fa-chevron-down" style="font-size:0.8rem"></i>
+      </a>
+      <div class="collapse" id="reportesSubmenu">
+        <a href="/reportes.html" class="list-group-item list-group-item-action text-muted bg-transparent border-0 py-2 ps-5">Ingresos</a>
+        <a href="/reportes.html" class="list-group-item list-group-item-action text-white border-0 py-2 ps-5" style="background: var(--neon-purple); border-radius: 0 20px 20px 0; margin-right: 15px;">Historial de pagos</a>
+        <a href="/reportes.html" class="list-group-item list-group-item-action text-muted bg-transparent border-0 py-2 ps-5">Ordenes por estatus</a>
+        <a href="/reportes.html" class="list-group-item list-group-item-action text-muted bg-transparent border-0 py-2 ps-5">Analisis de Equipos</a>
+        <a href="/inventario.html" class="list-group-item list-group-item-action text-muted bg-transparent border-0 py-2 ps-5">Stock de productos</a>
+      </div>
+
+      <a href="/inventario.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-box me-3" style="width:20px;"></i> Prod-Serv</a>
+      <a href="/configuracion.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-gear me-3" style="width:20px;"></i> Configuracion</a>
+      <a href="/escaner_mostrador.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-barcode me-3" style="width:20px;"></i> Buscar codigo</a>
+      <a href="#" onclick="cerrarSesion()" class="list-group-item list-group-item-action text-danger bg-transparent border-0 py-3 mt-4"><i class="fa-solid fa-right-from-bracket me-3" style="width:20px;"></i> Cerrar Sesión</a>
+    </div>
+  </div>
+</div>
+
+
+<!-- Modal Reparaciones del Dia -->
+<div class="modal fade" id="modalReparaciones" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content glass-card" style="background-color: #111; border: 1px solid rgba(255,255,255,0.1);">
+      <div class="modal-header border-secondary">
+        <h5 class="modal-title text-cyan"><i class="fa-solid fa-screwdriver-wrench me-2"></i>Equipos Ingresados: <span id="modal-fecha"></span></h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="modal-reparaciones-body">
+        <div class="text-center text-white"><i class="fa-solid fa-spinner fa-spin"></i> Buscando...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container py-3 pb-5 mb-5">
+  <div class="top-header border-0">
+    <button class="btn btn-link text-white p-0 me-3" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu"><i class="fa-solid fa-bars" style="font-size: 1.5rem;"></i></button>
+      <div class="brand-title">
+      <div class="brand-icon"><i class="fa-solid fa-calendar-days"></i></div>
+      FixMaster Calendario
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <button id="theme-toggle" class="btn btn-link text-white"><i class="fa-solid fa-sun"></i></button>
+      <i class="fa-regular fa-bell text-muted" style="font-size: 1.2rem;"></i>
+    </div>
+  </div>
+
+  <h1 class="mb-4 text-cyan">Agenda y Recordatorios</h1>
+
+  <div class="row g-4">
+    <!-- Calendar -->
+    <div class="col-md-8">
+      <div class="glass-card card p-3">
+        <div id='calendar'></div>
+      </div>
+    </div>
+    
+    <!-- Sidebar -->
+    <div class="col-md-4">
+      <div class="glass-card card mb-4">
+        <div class="card-body">
+          <h5 class="text-pink mb-3"><i class="fa-solid fa-plus-circle me-2"></i>Nuevo Evento</h5>
+          <div class="mb-2">
+            <label class="form-label text-white">Titulo del Evento</label>
+            <input id="ev-title" class="form-control" placeholder="ej., Llamar proveedor">
+          </div>
+          <div class="mb-2">
+            <label class="form-label text-white">Fecha</label>
+            <input id="ev-date" type="date" class="form-control">
+          </div>
+          <div class="mb-2">
+            <label class="form-label text-white">Hora</label>
+            <input id="ev-time" type="time" class="form-control">
+          </div>
+          <div class="mb-2">
+            <label class="form-label text-white">Recordatorio (Minutos antes)</label>
+            <input id="ev-reminder" type="number" class="form-control" placeholder="ej., 15">
+          </div>
+          <div class="mb-3">
+            <label class="form-label text-white">Notas</label>
+            <textarea id="ev-notes" class="form-control" rows="2" placeholder="Detalles opcionales..."></textarea>
+          </div>
+          <button id="crear-ev" class="btn btn-primary w-100"><i class="fa-solid fa-check me-2"></i>Crear Evento</button>
+        </div>
+      </div>
+
+      <div class="glass-card card">
+        <div class="card-body">
+          <h5 class="text-white mb-3"><i class="fa-solid fa-bell text-cyan me-2"></i>Proximos (1 Hora)</h5>
+          <ul id="upcoming" class="list-group list-group-flush bg-transparent"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+  <a href="/" class="nav-item">
+    <i class="fa-solid fa-border-all"></i>
+    <span>Inicio</span>
+  </a>
+  <a href="/ventas.html" class="nav-item">
+    <i class="fa-solid fa-cash-register"></i>
+    <span>Ventas</span>
+  </a>
+  <a href="/reparaciones.html" class="nav-item">
+    <i class="fa-solid fa-screwdriver-wrench"></i>
+    <span>Ordenes</span>
+  </a>
+  <a href="/inventario.html" class="nav-item">
+    <i class="fa-solid fa-box"></i>
+    <span>Inventario</span>
+  </a>
+  <a href="/configuracion.html" class="nav-item active">
+    <i class="fa-solid fa-calendar-alt"></i>
+    <span>Calendario</span>
+  </a>
+</nav>
+
+<script>
+const API_BASE = '/api';
+
+document.addEventListener('DOMContentLoaded', function() {
+  const calendarEl = document.getElementById('calendar');
+  const calendar = new FullCalendar.Calendar(calendarEl, {
+    initialView: 'dayGridMonth',
+    headerToolbar: {
+      left: 'prev,next today',
+      center: 'title',
+      right: 'dayGridMonth,timeGridWeek,timeGridDay'
+    },
+    dateClick: function(info) {
+      const fecha = info.dateStr;
+      document.getElementById('modal-fecha').innerText = fecha;
+      const modal = new bootstrap.Modal(document.getElementById('modalReparaciones'));
+      modal.show();
+      const body = document.getElementById('modal-reparaciones-body');
+      body.innerHTML = '<div class="text-center text-white mt-4"><i class="fa-solid fa-spinner fa-spin fa-2x"></i></div>';
+      
+      fetch(`${API_BASE}/reparaciones/fecha/${fecha}`)
+        .then(r=>r.json())
+        .then(data => {
+           if (data.error) throw new Error(data.error);
+           if (data.length === 0) {
+              body.innerHTML = '<p class="text-muted text-center mt-4">No ingresaron equipos a reparacion este dia.</p>';
+              return;
+           }
+           let html = '<div class="list-group list-group-flush bg-transparent">';
+           data.forEach(rep => {
+              html += `<div class="list-group-item bg-transparent border-secondary text-white px-0">
+                         <div class="d-flex justify-content-between mb-1">
+                           <strong class="text-cyan">Orden #${rep.ticket_id}</strong>
+                           <span class="badge" style="background: var(--neon-purple);">${rep.estado}</span>
+                         </div>
+                         <div class="small"><i class="fa-solid fa-mobile-screen me-2 text-pink"></i>${rep.equipo?.descripcion || 'Equipo Desconocido'}</div>
+                         <div class="text-muted small"><i class="fa-solid fa-user me-2"></i>${rep.cliente?.nombre || 'Cliente no registrado'}</div>
+                       </div>`;
+           });
+           html += '</div>';
+           body.innerHTML = html;
+        })
+        .catch(e => {
+           body.innerHTML = '<div class="alert alert-danger text-white border-0 bg-transparent"><i class="fa-solid fa-triangle-exclamation me-2"></i>Ocurrio un error al cargar las reparaciones.</div>';
+        });
+    },
+    events: function(info, successCallback, failureCallback){
+      fetch(`${API_BASE}/calendario/events?start=${info.startStr}&end=${info.endStr}`).then(r=>r.json()).then(data=>{
+        const evs = data.map(e=>({ id: e.id, title: e.title, start: e.datetime }));
+        successCallback(evs);
+      }).catch(err=> failureCallback(err));
+    },
+    eventClick: function(info){
+      if (confirm('Borrar este evento?')){
+        fetch(`${API_BASE}/calendario/events/${info.event.id}`, { method:'DELETE' }).then(r=>{ if (r.ok){ info.event.remove(); loadUpcoming(); } });
+      }
+    }
+  });
+  calendar.render();
+
+  document.getElementById('crear-ev').addEventListener('click', ()=>{
+    const payload = { title: document.getElementById('ev-title').value, date: document.getElementById('ev-date').value, time: document.getElementById('ev-time').value, reminder_minutes: parseInt(document.getElementById('ev-reminder').value||0), notes: document.getElementById('ev-notes').value };
+    fetch(`${API_BASE}/calendario/events`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)}).then(r=>r.json().then(j=>({ok:r.ok, body:j}))).then(res=>{ 
+      if (!res.ok) alert(res.body.error||'Error'); 
+      else { alert('Evento creado exitosamente.'); calendar.refetchEvents(); loadUpcoming(); } 
+    }).catch(e=> alert(e.message));
+  });
+
+  async function loadUpcoming(){
+    const list = document.getElementById('upcoming'); list.innerHTML = '';
+    const data = await (await fetch(`${API_BASE}/calendario/reminders/upcoming?minutes=60`)).json();
+    if(data.length === 0){ list.innerHTML = '<div class="text-muted small">No hay proximos eventos.</div>'; return; }
+    data.forEach(item=>{
+      const li = document.createElement('li'); 
+      li.className='list-group-item bg-transparent text-white border-bottom border-secondary px-0'; 
+      li.innerHTML = `<div><strong>${item.title}</strong></div><div class="text-muted small"><i class="fa-regular fa-clock me-1"></i>${new Date(item.datetime).toLocaleString()}</div>`; 
+      list.appendChild(li);
+    });
+  }
+
+  if ("Notification" in window && Notification.permission !== 'granted'){ Notification.requestPermission(); }
+
+  let notified = new Set();
+  setInterval(async ()=>{
+    const data = await (await fetch(`${API_BASE}/calendario/reminders/upcoming?minutes=60`)).json();
+    const now = new Date();
+    data.forEach(item=>{
+      const when = new Date(item.datetime);
+      const diffMin = (when - now) / 60000 - (item.reminder_minutes||0);
+      const key = item.id;
+      if (diffMin <= 0.5 && diffMin >= -0.5 && !notified.has(key)){
+        notified.add(key);
+        if ("Notification" in window && Notification.permission === 'granted'){
+          new Notification('Recordatorio: ' + item.title, { body: new Date(item.datetime).toLocaleString() });
+        }
+      }
+    });
+    loadUpcoming();
+  }, 30000);
+
+  loadUpcoming();
+});
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- PWA Service Worker -->
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js')
+        .then(reg => console.log('SW registrado', reg.scope))
+        .catch(err => console.log('SW falló', err));
+    });
+  }
+</script>
+
+</body>
+</html>

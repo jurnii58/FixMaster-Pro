@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Inventario - FixMaster Pro</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="style.css" rel="stylesheet">
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <style>
+      /* Inventory Specific Styles */
+      .inv-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1rem;
+      }
+      .btn-add {
+        background: rgba(255, 0, 127, 0.2);
+        color: var(--neon-pink);
+        border: 1px solid rgba(255, 0, 127, 0.5);
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        transition: all 0.3s;
+      }
+      .btn-add:hover {
+        background: var(--neon-pink);
+        color: white;
+      }
+      .search-box {
+        position: relative;
+        margin-bottom: 1rem;
+      }
+      .search-box i {
+        position: absolute;
+        left: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-muted);
+      }
+      .search-box input {
+        padding-left: 40px;
+        border-radius: 12px;
+      }
+      .filter-buttons {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 1.5rem;
+      }
+      .filter-btn {
+        flex: 1;
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(255,255,255,0.1);
+        color: var(--text-muted);
+        border-radius: 12px;
+        padding: 0.5rem;
+        text-align: center;
+        font-size: 0.85rem;
+      }
+      
+      .custom-tabs {
+        display: flex;
+        border-bottom: 1px solid #333;
+        margin-bottom: 1.5rem;
+      }
+      .custom-tab {
+        flex: 1;
+        text-align: center;
+        padding: 0.75rem;
+        color: var(--text-muted);
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.9rem;
+      }
+      .custom-tab.active {
+        color: #b16df8; /* Soft purple */
+        border-bottom: 2px solid #b16df8;
+      }
+      
+      /* Product Card */
+      .product-card {
+        background: var(--bg-card);
+        border: 1px solid rgba(255,255,255,0.05);
+        border-radius: var(--border-radius);
+        padding: 1.25rem;
+        margin-bottom: 1rem;
+      }
+      .product-card.out-of-stock {
+        border-color: rgba(255, 0, 0, 0.4);
+      }
+      .product-header {
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+        margin-bottom: 1rem;
+      }
+      .product-icon {
+        width: 48px;
+        height: 48px;
+        background: rgba(255,255,255,0.05);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: var(--text-muted);
+      }
+      .product-title {
+        flex: 1;
+      }
+      .product-title h5 {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--text-main);
+      }
+      .product-sku {
+        font-size: 0.75rem;
+        color: #666;
+      }
+      .stock-badge {
+        font-size: 0.75rem;
+        padding: 2px 8px;
+        border-radius: 12px;
+        background: rgba(255,255,255,0.1);
+        color: var(--text-main);
+      }
+      .stock-badge.low {
+        background: rgba(255, 0, 127, 0.2);
+        color: var(--neon-pink);
+      }
+      
+      .compatibility-tags {
+        display: flex;
+        gap: 5px;
+        margin-bottom: 1rem;
+      }
+      .comp-tag {
+        font-size: 0.7rem;
+        padding: 2px 8px;
+        border: 1px solid #333;
+        border-radius: 6px;
+        color: var(--text-muted);
+      }
+      
+      .price-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 1.25rem;
+      }
+      .price-col span {
+        display: block;
+        font-size: 0.7rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 2px;
+      }
+      .price-col strong {
+        font-size: 1.1rem;
+        color: var(--text-main);
+      }
+      .price-col:last-child strong {
+        background: var(--gradient-primary);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      
+      .card-actions {
+        display: flex;
+        gap: 10px;
+      }
+      .btn-edit {
+        flex: 1;
+        background: transparent;
+        border: 1px solid #333;
+        color: var(--text-main);
+        border-radius: 8px;
+        padding: 0.5rem;
+        font-size: 0.85rem;
+        font-weight: 600;
+      }
+      .btn-adjust {
+        flex: 1;
+        background: #b100ff; /* Purple vibrant */
+        border: none;
+        color: white;
+        border-radius: 8px;
+        padding: 0.5rem;
+        font-size: 0.85rem;
+        font-weight: 600;
+      }
+    </style>
+<script src="/auth_fetch.js"></script>
+
+<!-- PWA Meta Tags -->
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#050505">
+<link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3233/3233483.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+</head>
+<body>
+
+<!-- Toast Container -->
+<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1055;">
+  <div id="appToast" class="toast align-items-center text-white border-0" role="alert" aria-live="assertive" aria-atomic="true">
+    <div class="d-flex">
+      <div class="toast-body" id="toastMessage"></div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+    </div>
+  </div>
+</div>
+
+<!-- Offcanvas Menu -->
+<div class="offcanvas offcanvas-start" tabindex="-1" id="sidebarMenu" style="background-color: #050505; border-right: 1px solid rgba(255,255,255,0.1);">
+  <div class="offcanvas-header border-bottom" style="border-color: rgba(255,255,255,0.1) !important;">
+    <h5 class="offcanvas-title text-white fw-bold"><i class="fa-solid fa-mobile-screen text-cyan me-2"></i>FixMaster</h5>
+    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+  </div>
+  <div class="offcanvas-body p-0">
+    <div class="list-group list-group-flush" style="background: transparent;">
+      <a href="/" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-house me-3" style="width:20px;"></i> Inicio</a>
+      <a href="/clientes.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-users me-3" style="width:20px;"></i> Clientes</a>
+      <a href="/ventas.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-cash-register me-3" style="width:20px;"></i> Ventas</a>
+      <a href="/reparaciones.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-screwdriver-wrench me-3" style="width:20px;"></i> Ordenes</a>
+      <a href="/calendario.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-calendar-alt me-3" style="width:20px;"></i> Calendario</a>
+      
+      <a href="#reportesSubmenu" data-bs-toggle="collapse" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3 d-flex justify-content-between align-items-center">
+        <span><i class="fa-solid fa-chart-line me-3" style="width:20px;"></i> Reportes</span>
+        <i class="fa-solid fa-chevron-down" style="font-size:0.8rem"></i>
+      </a>
+      <div class="collapse" id="reportesSubmenu">
+        <a href="/reportes.html" class="list-group-item list-group-item-action text-muted bg-transparent border-0 py-2 ps-5">Ingresos</a>
+        <a href="/reportes.html" class="list-group-item list-group-item-action text-white border-0 py-2 ps-5" style="background: var(--neon-purple); border-radius: 0 20px 20px 0; margin-right: 15px;">Historial de pagos</a>
+        <a href="/reportes.html" class="list-group-item list-group-item-action text-muted bg-transparent border-0 py-2 ps-5">Ordenes por estatus</a>
+        <a href="/reportes.html" class="list-group-item list-group-item-action text-muted bg-transparent border-0 py-2 ps-5">Analisis de Equipos</a>
+        <a href="/inventario.html" class="list-group-item list-group-item-action text-muted bg-transparent border-0 py-2 ps-5">Stock de productos</a>
+      </div>
+
+      <a href="/inventario.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-box me-3" style="width:20px;"></i> Prod-Serv</a>
+      <a href="/configuracion.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-gear me-3" style="width:20px;"></i> Configuracion</a>
+      <a href="/escaner_mostrador.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-barcode me-3" style="width:20px;"></i> Buscar codigo</a>
+      <a href="#" onclick="cerrarSesion()" class="list-group-item list-group-item-action text-danger bg-transparent border-0 py-3 mt-4"><i class="fa-solid fa-right-from-bracket me-3" style="width:20px;"></i> Cerrar Sesión</a>
+    </div>
+  </div>
+</div>
+
+
+<div class="container py-3 pb-5">
+  <!-- Top Header -->
+  <div class="top-header border-0">
+    <button class="btn btn-link text-white p-0 me-3" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu"><i class="fa-solid fa-bars" style="font-size: 1.5rem;"></i></button>
+      <div class="brand-title">
+      <div class="brand-icon"><i class="fa-solid fa-user"></i></div>
+      FixMaster Pro
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <button id="theme-toggle" class="btn btn-link text-white"><i class="fa-solid fa-sun"></i></button>
+      <i class="fa-regular fa-bell text-muted" style="font-size: 1.2rem;"></i>
+    </div>
+  </div>
+
+  <div class="inv-header">
+    <h1 style="color: var(--text-main); background: none; margin:0;">Inventario</h1>
+    <a href="#" class="btn-add" id="btn-nuevo"><i class="fa-solid fa-plus"></i></a>
+  </div>
+
+  <div class="search-box mb-2">
+    <i class="fa-solid fa-magnifying-glass"></i>
+    <input type="text" id="buscar-codigo" class="form-control" placeholder="Buscar por nombre, SKU o modelo...">
+  </div>
+  <button id="btn-escanear-inv" class="btn btn-secondary w-100 mb-3"><i class="fa-solid fa-camera me-2"></i>Escanear Código (Cámara)</button>
+  
+  <div id="scanner-area-inv" style="display:none;">
+    <div id="reader" style="background: #000; border-radius: 16px; overflow: hidden; margin-bottom: 1rem; border: 1px solid var(--neon-cyan); width: 100%;"></div>
+    <button id="btn-cerrar-scanner-inv" class="btn btn-outline-danger w-100 mb-3">Cerrar Escáner</button>
+  </div>
+  
+  <div class="filter-buttons">
+    <div class="filter-btn"><i class="fa-solid fa-filter me-2"></i> Todos los Filtros</div>
+    <div class="filter-btn"><i class="fa-regular fa-square-check me-2"></i> Solo en Stock</div>
+  </div>
+
+  <div class="custom-tabs" id="tabs">
+    <a href="#" class="custom-tab" data-tipo="producto">Accesorios</a>
+    <a href="#" class="custom-tab active" data-tipo="refaccion">Refacciones<br>(Internas)</a>
+    <a href="#" class="custom-tab" data-tipo="servicios">Servicios</a>
+  </div>
+
+  <div id="panel-nuevo" style="display:none;" class="mb-4">
+    <div class="card border-0" style="background: rgba(255,255,255,0.05);">
+      <div class="card-body">
+        <div id="form-item">
+          <h5 class="text-pink mb-3">Agregar Refaccion / Accesorio</h5>
+          <div class="row g-2">
+            <div class="col-6"><input id="nuevo-codigo" class="form-control" placeholder="SKU/Codigo"></div>
+            <div class="col-6"><input id="nuevo-nombre" class="form-control" placeholder="Nombre"></div>
+            <div class="col-6">
+              <select id="nuevo-tipo" class="form-select">
+                <option value="refaccion">Refaccion (Interna)</option>
+                <option value="producto">Accesorio</option>
+              </select>
+            </div>
+            <div class="col-6"><input id="nuevo-stock" type="number" class="form-control" placeholder="Cant. Stock"></div>
+            <div class="col-12"><input id="nuevo-precio" type="number" step="0.01" class="form-control" placeholder="Precio Instalado ($)"></div>
+          </div>
+          <button id="crear-item" class="btn btn-primary w-100 mt-3">Guardar Articulo</button>
+        </div>
+        
+        <div id="form-servicio" style="display:none;">
+          <h5 class="text-cyan mb-3">Agregar Servicio</h5>
+          <div class="row g-2">
+            <div class="col-12"><input id="serv-nombre" class="form-control" placeholder="Nombre del Servicio"></div>
+            <div class="col-12"><input id="serv-precio" type="number" step="0.01" class="form-control" placeholder="Precio ($)"></div>
+            <div class="col-12"><button id="crear-servicio" class="btn btn-primary w-100 mt-2">Guardar Servicio</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="inventario-list"></div>
+
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+  <a href="/" class="nav-item">
+    <i class="fa-solid fa-border-all"></i>
+    <span>Inicio</span>
+  </a>
+  <a href="/ventas.html" class="nav-item">
+    <i class="fa-solid fa-cash-register"></i>
+    <span>Ventas</span>
+  </a>
+  <a href="/reparaciones.html" class="nav-item">
+    <i class="fa-solid fa-screwdriver-wrench"></i>
+    <span>Ordenes</span>
+  </a>
+  <a href="/inventario.html" class="nav-item active">
+    <i class="fa-solid fa-box"></i>
+    <span>Inventario</span>
+  </a>
+  <a href="/configuracion.html" class="nav-item">
+    <i class="fa-solid fa-bars"></i>
+    <span>Mas</span>
+  </a>
+</nav>
+
+<script>
+const API_BASE = '/api';
+
+function mostrarNotificacion(mensaje, tipo = 'success') {
+  const toastEl = document.getElementById('appToast');
+  const toastMsg = document.getElementById('toastMessage');
+  
+  // Limpiar clases de color previas
+  toastEl.className = 'toast align-items-center text-white border-0';
+  
+  // Asignar color de Bootstrap según el tipo
+  if (tipo === 'success') {
+    toastEl.classList.add('bg-success');
+  } else if (tipo === 'danger' || tipo === 'error') {
+    toastEl.classList.add('bg-danger');
+  } else if (tipo === 'warning') {
+    toastEl.classList.add('bg-warning', 'text-dark');
+    toastEl.classList.remove('text-white');
+  } else {
+    toastEl.classList.add('bg-info');
+  }
+  
+  toastMsg.textContent = mensaje;
+  const toast = new bootstrap.Toast(toastEl, { delay: 3000 });
+  toast.show();
+}
+
+function getIconForProduct(name, tipo) {
+  const n = name.toLowerCase();
+  if (tipo === 'servicios') return '<i class="fa-solid fa-screwdriver"></i>';
+  if (n.includes('pantalla') || n.includes('display') || n.includes('oled')) return '<i class="fa-solid fa-mobile-screen"></i>';
+  if (n.includes('bateria') || n.includes('battery')) return '<i class="fa-solid fa-battery-half"></i>';
+  if (n.includes('camara') || n.includes('camera')) return '<i class="fa-solid fa-camera"></i>';
+  if (n.includes('carga') || n.includes('port') || n.includes('flex')) return '<i class="fa-solid fa-plug"></i>';
+  if (n.includes('funda') || n.includes('case')) return '<i class="fa-solid fa-shield-halved"></i>';
+  return '<i class="fa-solid fa-microchip"></i>';
+}
+
+function listar() {
+  const tipo = window.currentTipo === 'servicios' ? 'servicios' : (window.currentTipo || 'refaccion');
+  const endpoint = tipo === 'servicios' ? '/servicios' : `/inventario?tipo=${tipo}`;
+  
+  fetch(`${API_BASE}${endpoint}`)
+    .then(r => r.json())
+    .then(data => {
+      const list = document.getElementById('inventario-list');
+      list.innerHTML = '';
+      
+      data.forEach(p => {
+        const isLow = p.stock <= 5 && tipo !== 'servicios';
+        const stockHtml = tipo === 'servicios' ? '' : `<div class="stock-badge ${isLow ? 'low' : ''}"><i class="fa-solid ${isLow ? 'fa-triangle-exclamation' : 'fa-circle'} me-1" style="font-size:0.6rem"></i> ${p.stock} En Stock</div>`;
+        
+        const price = (p.precio_venta || p.precio || 0);
+        // Mock Cost Price based on 50% margin
+        const costPrice = (price * 0.5).toFixed(2);
+        const icon = getIconForProduct(p.nombre, tipo);
+        
+        // Mock compat tags
+        const compatHtml = tipo === 'servicios' ? '' : `
+        <div class="compatibility-tags">
+          <span class="comp-tag">Universal</span>
+        </div>`;
+
+        list.innerHTML += `
+        <div class="product-card ${p.stock === 0 && tipo !== 'servicios' ? 'out-of-stock' : ''}">
+          <div class="product-header">
+            <div class="product-icon">${icon}</div>
+            <div class="product-title">
+              <h5>${p.nombre}</h5>
+              <div class="product-sku">SKU: ${p.codigo_barras || p.codigo || 'N/A'}</div>
+            </div>
+            ${stockHtml}
+          </div>
+          
+          ${compatHtml}
+          
+          <div class="price-row">
+            <div class="price-col" style="width: 100%;">
+              <span>Precio de Venta</span>
+              <strong>$${price.toFixed(2)}</strong>
+            </div>
+          </div>
+          
+          <div class="card-actions">
+            <button class="btn-edit">Editar</button>
+            <button class="btn-adjust">${tipo === 'servicios' ? 'Configurar' : 'Ajustar Stock'}</button>
+            <button class="btn btn-outline-danger btn-sm px-3 ms-2" onclick="eliminarArticulo('${p.codigo_barras || p.codigo}')"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        </div>
+        `;
+      });
+    });
+}
+
+// Search
+document.getElementById('buscar-codigo').addEventListener('input', e => {
+  const query = e.target.value.toLowerCase();
+  document.querySelectorAll('.product-card').forEach(card => {
+    const text = card.innerText.toLowerCase();
+    card.style.display = text.includes(query) ? 'block' : 'none';
+  });
+});
+
+// Tabs handling
+document.querySelectorAll('#tabs a').forEach(a=>{
+  a.addEventListener('click', e=>{ 
+    e.preventDefault(); 
+    document.querySelectorAll('#tabs a').forEach(x=>x.classList.remove('active')); 
+    a.classList.add('active'); 
+    window.currentTipo = a.dataset.tipo; 
+    
+    if (window.currentTipo === 'servicios'){
+      document.getElementById('form-item').style.display = 'none';
+      document.getElementById('form-servicio').style.display = 'block';
+    } else {
+      document.getElementById('form-item').style.display = 'block';
+      document.getElementById('form-servicio').style.display = 'none';
+    }
+    listar();
+  });
+});
+
+// Create toggles
+document.getElementById('btn-nuevo').addEventListener('click', (e)=>{ 
+  e.preventDefault();
+  const p = document.getElementById('panel-nuevo'); 
+  p.style.display = p.style.display==='none'?'block':'none'; 
+});
+
+document.getElementById('crear-item').addEventListener('click', ()=>{
+  const payload = {
+    codigo_barras: document.getElementById('nuevo-codigo').value.trim(),
+    nombre: document.getElementById('nuevo-nombre').value.trim(),
+    tipo: document.getElementById('nuevo-tipo').value,
+    stock: parseInt(document.getElementById('nuevo-stock').value||'0'),
+    precio_venta: parseFloat(document.getElementById('nuevo-precio').value||'0')
+  };
+  fetch(`${API_BASE}/inventario/nuevo`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)})
+    .then(r=>r.json().then(j=>({ok: r.ok, body: j})))
+    .then(res=>{
+      if(!res.ok) throw new Error(res.body.error || 'Error al guardar el artículo');
+      document.getElementById('panel-nuevo').style.display='none'; 
+      listar();
+      mostrarNotificacion("Artículo guardado con éxito.", "success");
+    }).catch(e=> mostrarNotificacion("Error: " + e.message, "danger"));
+});
+
+document.getElementById('crear-servicio').addEventListener('click', ()=>{
+  const payload = { 
+    codigo_barras: 'SERV-' + Date.now(),
+    nombre: document.getElementById('serv-nombre').value.trim(), 
+    precio_venta: parseFloat(document.getElementById('serv-precio').value||0),
+    tipo: 'servicios',
+    stock: 9999
+  };
+  fetch(`${API_BASE}/inventario/nuevo`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)})
+    .then(r=>r.json().then(j=>({ok: r.ok, body: j})))
+    .then(res=>{
+      if(!res.ok) throw new Error(res.body.error || 'Error al guardar el servicio');
+      document.getElementById('panel-nuevo').style.display='none'; 
+      listar();
+      mostrarNotificacion("Servicio guardado con éxito.", "success");
+    }).catch(e=> mostrarNotificacion("Error: " + e.message, "danger"));
+});
+
+let html5QrcodeScanner;
+document.getElementById('btn-escanear-inv').addEventListener('click', ()=>{
+  document.getElementById('scanner-area-inv').style.display = 'block';
+  iniciarEscanerInv();
+});
+document.getElementById('btn-cerrar-scanner-inv').addEventListener('click', ()=>{
+  pararEscanerInv();
+  document.getElementById('scanner-area-inv').style.display = 'none';
+});
+
+function iniciarEscanerInv(){
+  if (html5QrcodeScanner) return;
+  const readerId = 'reader';
+  html5QrcodeScanner = new Html5Qrcode(readerId);
+  const config = { fps: 10, qrbox: { width: 250, height: 250 } };
+  html5QrcodeScanner.start({ facingMode: 'environment' }, config, (decodedText, decodedResult) => {
+    document.getElementById('buscar-codigo').value = decodedText;
+    document.getElementById('buscar-codigo').dispatchEvent(new Event('input'));
+    pararEscanerInv();
+    document.getElementById('scanner-area-inv').style.display = 'none';
+  }, (errorMessage) => {}).catch(err => { mostrarNotificacion('No se pudo iniciar la cámara: ' + (err.message || err), 'danger'); });
+}
+
+function pararEscanerInv(){
+  if (!html5QrcodeScanner) return;
+  html5QrcodeScanner.stop().then(() => { html5QrcodeScanner.clear(); html5QrcodeScanner = null; }).catch(()=>{ html5QrcodeScanner = null; });
+}
+
+window.eliminarArticulo = function(codigo) {
+  if(!confirm("¿Estás seguro de que deseas eliminar este artículo/servicio definitivamente?")) return;
+  fetch(`${API_BASE}/inventario/${codigo}`, { method: 'DELETE' })
+    .then(r=>r.json().then(j=>({ok:r.ok, body:j})))
+    .then(res=>{
+      if(!res.ok) throw new Error(res.body.error);
+      mostrarNotificacion("Artículo eliminado correctamente", "success");
+      listar();
+    }).catch(e=> mostrarNotificacion(e.message, "danger"));
+};
+
+window.currentTipo = 'refaccion';
+window.onload = listar;
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- PWA Service Worker -->
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js')
+        .then(reg => console.log('SW registrado', reg.scope))
+        .catch(err => console.log('SW falló', err));
+    });
+  }
+</script>
+
+</body>
+</html>

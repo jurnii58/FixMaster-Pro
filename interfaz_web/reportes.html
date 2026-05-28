@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Analiticas - FixMaster Pro</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  .stat-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    padding: 1.5rem;
+    text-align: center;
+    transition: all 0.3s;
+  }
+  .stat-card:hover { transform: translateY(-5px); border-color: var(--neon-purple); }
+  .stat-value {
+    font-size: 2rem;
+    font-weight: 800;
+    color: white;
+    margin: 10px 0;
+  }
+  .stat-label {
+    color: var(--text-muted);
+    text-transform: uppercase;
+    font-size: 0.8rem;
+    letter-spacing: 1px;
+  }
+  canvas {
+    filter: drop-shadow(0 0 10px rgba(255,255,255,0.1));
+  }
+</style>
+<script src="/auth_fetch.js"></script>
+
+<!-- PWA Meta Tags -->
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#050505">
+<link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3233/3233483.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+</head>
+<body>
+
+<!-- Offcanvas Menu -->
+<div class="offcanvas offcanvas-start" tabindex="-1" id="sidebarMenu" style="background-color: #050505; border-right: 1px solid rgba(255,255,255,0.1);">
+  <div class="offcanvas-header border-bottom" style="border-color: rgba(255,255,255,0.1) !important;">
+    <h5 class="offcanvas-title text-white fw-bold"><i class="fa-solid fa-mobile-screen text-cyan me-2"></i>FixMaster</h5>
+    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+  </div>
+  <div class="offcanvas-body p-0">
+    <div class="list-group list-group-flush" style="background: transparent;">
+      <a href="/" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-house me-3" style="width:20px;"></i> Inicio</a>
+      <a href="/clientes.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-users me-3" style="width:20px;"></i> Clientes</a>
+      <a href="/ventas.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-cash-register me-3" style="width:20px;"></i> Ventas</a>
+      <a href="/reparaciones.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-screwdriver-wrench me-3" style="width:20px;"></i> Ordenes</a>
+      <a href="/calendario.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-calendar-alt me-3" style="width:20px;"></i> Calendario</a>
+      
+      <a href="#reportesSubmenu" data-bs-toggle="collapse" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3 d-flex justify-content-between align-items-center">
+        <span><i class="fa-solid fa-chart-line me-3" style="width:20px;"></i> Reportes</span>
+        <i class="fa-solid fa-chevron-down" style="font-size:0.8rem"></i>
+      </a>
+      <div class="collapse" id="reportesSubmenu">
+        <a href="/reportes.html" class="list-group-item list-group-item-action text-muted bg-transparent border-0 py-2 ps-5">Ingresos</a>
+        <a href="/reportes.html" class="list-group-item list-group-item-action text-white border-0 py-2 ps-5" style="background: var(--neon-purple); border-radius: 0 20px 20px 0; margin-right: 15px;">Historial de pagos</a>
+        <a href="/reportes.html" class="list-group-item list-group-item-action text-muted bg-transparent border-0 py-2 ps-5">Ordenes por estatus</a>
+        <a href="/reportes.html" class="list-group-item list-group-item-action text-muted bg-transparent border-0 py-2 ps-5">Analisis de Equipos</a>
+        <a href="/inventario.html" class="list-group-item list-group-item-action text-muted bg-transparent border-0 py-2 ps-5">Stock de productos</a>
+      </div>
+
+      <a href="/inventario.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-box me-3" style="width:20px;"></i> Prod-Serv</a>
+      <a href="/configuracion.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-gear me-3" style="width:20px;"></i> Configuracion</a>
+      <a href="/escaner_mostrador.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-barcode me-3" style="width:20px;"></i> Buscar codigo</a>
+      <a href="#" onclick="cerrarSesion()" class="list-group-item list-group-item-action text-danger bg-transparent border-0 py-3 mt-4"><i class="fa-solid fa-right-from-bracket me-3" style="width:20px;"></i> Cerrar Sesión</a>
+    </div>
+  </div>
+</div>
+
+
+<div class="container py-3 pb-5 mb-5">
+  <div class="top-header border-0">
+    <button class="btn btn-link text-white p-0 me-3" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu"><i class="fa-solid fa-bars" style="font-size: 1.5rem;"></i></button>
+      <div class="brand-title">
+      <div class="brand-icon"><i class="fa-solid fa-chart-pie"></i></div>
+      FixMaster Analiticas
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <button id="theme-toggle" class="btn btn-link text-white"><i class="fa-solid fa-sun"></i></button>
+      <i class="fa-regular fa-bell text-muted" style="font-size: 1.2rem;"></i>
+    </div>
+  </div>
+
+  <h1 class="mb-4 text-purple">Reportes y Analiticas</h1>
+
+  <div class="glass-card card mb-4">
+    <div class="card-body">
+      <div class="row g-3 align-items-end">
+        <div class="col-md-4">
+          <label class="form-label text-white">Rango de Reporte</label>
+          <select id="rango" class="form-select">
+            <option value="dia">Por Día</option>
+            <option value="semana">Última Semana</option>
+            <option value="mes">Mes Entero</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label text-white">Seleccionar Fecha Base</label>
+          <input type="date" id="fecha" class="form-control">
+        </div>
+        <div class="col-md-4 d-flex gap-2">
+          <button id="btn-corte" class="btn btn-primary w-100"><i class="fa-solid fa-bolt me-2"></i>Generar</button>
+          <button id="btn-imprimir" class="btn btn-secondary w-100"><i class="fa-solid fa-file-pdf me-2"></i>Descargar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="corte" class="mb-4"></div>
+
+  <div class="row g-4">
+    <div class="col-md-6">
+      <div class="glass-card card h-100">
+        <div class="card-body">
+          <h5 class="text-white mb-4"><i class="fa-solid fa-mobile-screen me-2 text-cyan"></i>Modelos Mas Reparados</h5>
+          <canvas id="chart-modelos"></canvas>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="glass-card card h-100">
+        <div class="card-body">
+          <h5 class="text-white mb-4"><i class="fa-solid fa-bug me-2 text-pink"></i>Fallas Mas Comunes</h5>
+          <canvas id="chart-fallas"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+  <a href="/" class="nav-item">
+    <i class="fa-solid fa-border-all"></i>
+    <span>Inicio</span>
+  </a>
+  <a href="/ventas.html" class="nav-item">
+    <i class="fa-solid fa-cash-register"></i>
+    <span>Ventas</span>
+  </a>
+  <a href="/reparaciones.html" class="nav-item">
+    <i class="fa-solid fa-screwdriver-wrench"></i>
+    <span>Ordenes</span>
+  </a>
+  <a href="/inventario.html" class="nav-item">
+    <i class="fa-solid fa-box"></i>
+    <span>Inventario</span>
+  </a>
+  <a href="/reportes.html" class="nav-item active">
+    <i class="fa-solid fa-chart-line"></i>
+    <span>Reportes</span>
+  </a>
+</nav>
+
+<script>
+const API_BASE = '/api';
+
+// Set global Chart.js dark mode defaults
+Chart.defaults.color = '#ffffff';
+Chart.defaults.borderColor = 'rgba(255,255,255,0.1)';
+
+async function cargarCorte(){
+  const container = document.getElementById('corte');
+  container.innerHTML = '<div class="text-center text-white my-4"><i class="fa-solid fa-spinner fa-spin fa-2x"></i><p class="mt-2">Generando reporte...</p></div>';
+
+  const fecha = document.getElementById('fecha').value;
+  const rango = document.getElementById('rango').value;
+  
+  let query = `?rango=${rango}`;
+  if (fecha) query += `&date=${fecha}`;
+
+  try {
+    const res = await fetch(`${API_BASE}/reportes/corte${query}`);
+    const data = await res.json();
+    // Añadimos un pequeño delay para que se note la acción de carga
+    setTimeout(() => {
+      renderCorte(data);
+    }, 300);
+  } catch(e) {
+    container.innerHTML = `<div class="alert alert-danger text-white border-0 bg-transparent"><i class="fa-solid fa-triangle-exclamation me-2"></i>Error al generar reporte.</div>`;
+  }
+}
+
+function renderCorte(data){
+  const container = document.getElementById('corte');
+  container.innerHTML = '';
+  if (data.error){ container.innerHTML = `<div class="alert alert-danger glass-card text-white border-0">${data.error}</div>`; return; }
+  
+  const paymentHtml = Object.entries(data.pagos||{}).map(([k,v])=> `<span class="badge bg-dark border border-secondary me-2 p-2">${k}: $${v.toFixed(2)}</span>`).join('');
+  
+  const rangoText = document.getElementById('rango').options[document.getElementById('rango').selectedIndex].text;
+  
+  container.innerHTML = `
+    <h5 class="text-white mb-3">Reporte Generado <span class="text-pink">(${rangoText})</span></h5>
+    <div class="row g-3">
+      <div class="col-12 col-md-4">
+        <div class="stat-card">
+          <div class="stat-label">Ventas</div>
+          <div class="stat-value text-cyan">${data.ventas_count}</div>
+        </div>
+      </div>
+      <div class="col-12 col-md-4">
+        <div class="stat-card">
+          <div class="stat-label">Total Ingresos</div>
+          <div class="stat-value text-cyan">$${(data.ventas_total||0).toFixed(2)}</div>
+        </div>
+      </div>
+      <div class="col-12 col-md-4">
+        <div class="stat-card">
+          <div class="stat-label">Ordenes de Reparacion</div>
+          <div class="stat-value text-purple">${data.reparaciones_count}</div>
+        </div>
+      </div>
+    </div>
+    <div class="mt-3">
+      <div class="text-white mb-2">Desglose por Metodo de Pago:</div>
+      ${paymentHtml || '<span class="text-muted">No hay pagos registrados.</span>'}
+    </div>
+  `;
+}
+
+async function cargarGraficas(){
+  const modelos = await (await fetch(`${API_BASE}/reportes/analitica/top-modelos`)).json();
+  const fallas = await (await fetch(`${API_BASE}/reportes/analitica/fallas`)).json();
+
+  const ctx1 = document.getElementById('chart-modelos').getContext('2d');
+  new Chart(ctx1, { 
+    type: 'bar', 
+    data: { 
+      labels: modelos.map(m=>m.modelo), 
+      datasets:[{ 
+        label:'Reparaciones', 
+        data: modelos.map(m=>m.count), 
+        backgroundColor:'rgba(0, 240, 255, 0.7)',
+        borderColor: '#00f0ff',
+        borderWidth: 1,
+        borderRadius: 4
+      }] 
+    }, 
+    options: { responsive:true } 
+  });
+
+  const ctx2 = document.getElementById('chart-fallas').getContext('2d');
+  new Chart(ctx2, { 
+    type: 'doughnut', 
+    data: { 
+      labels: fallas.map(f=>f.falla), 
+      datasets:[{ 
+        data: fallas.map(f=>f.count), 
+        backgroundColor:['#ff007f','#9b2cfa','#00f0ff','#ffaa00','#00ffaa'],
+        borderWidth: 0
+      }] 
+    }, 
+    options:{ responsive:true, cutout: '70%' } 
+  });
+}
+
+document.getElementById('btn-corte').addEventListener('click', cargarCorte);
+document.getElementById('btn-imprimir').addEventListener('click', () => { 
+  const fecha = document.getElementById('fecha').value;
+  const rango = document.getElementById('rango').value;
+  let url = `${API_BASE}/reportes/corte/pdf?rango=${rango}`;
+  if (fecha) url += `&date=${fecha}`;
+  window.open(url, '_blank');
+});
+window.onload = ()=>{ cargarCorte(); cargarGraficas(); };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- PWA Service Worker -->
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js')
+        .then(reg => console.log('SW registrado', reg.scope))
+        .catch(err => console.log('SW falló', err));
+    });
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Escaner - FixMaster Pro</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="style.css" rel="stylesheet">
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <style>
+        .scanner-container {
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+            background: #000;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 2px solid var(--neon-purple);
+            box-shadow: 0 0 20px rgba(155, 44, 250, 0.3);
+        }
+        #reader { width: 100%; }
+        #resultado {
+            width: 100%;
+            max-width: 500px;
+            margin: 20px auto;
+            display: none;
+        }
+    </style>
+<script src="/auth_fetch.js"></script>
+
+<!-- PWA Meta Tags -->
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#050505">
+<link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3233/3233483.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+</head>
+<body>
+
+<!-- Offcanvas Menu -->
+<div class="offcanvas offcanvas-start" tabindex="-1" id="sidebarMenu" style="background-color: #050505; border-right: 1px solid rgba(255,255,255,0.1);">
+  <div class="offcanvas-header border-bottom" style="border-color: rgba(255,255,255,0.1) !important;">
+    <h5 class="offcanvas-title text-white fw-bold"><i class="fa-solid fa-mobile-screen text-cyan me-2"></i>FixMaster</h5>
+    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+  </div>
+  <div class="offcanvas-body p-0">
+    <div class="list-group list-group-flush" style="background: transparent;">
+      <a href="/" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-house me-3" style="width:20px;"></i> Inicio</a>
+      <a href="/clientes.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-users me-3" style="width:20px;"></i> Clientes</a>
+      <a href="/ventas.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-cash-register me-3" style="width:20px;"></i> Ventas</a>
+      <a href="/reparaciones.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-screwdriver-wrench me-3" style="width:20px;"></i> Ordenes</a>
+      <a href="/calendario.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-calendar-alt me-3" style="width:20px;"></i> Calendario</a>
+      
+      <a href="#reportesSubmenu" data-bs-toggle="collapse" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3 d-flex justify-content-between align-items-center">
+        <span><i class="fa-solid fa-chart-line me-3" style="width:20px;"></i> Reportes</span>
+        <i class="fa-solid fa-chevron-down" style="font-size:0.8rem"></i>
+      </a>
+      <div class="collapse" id="reportesSubmenu">
+        <a href="/reportes.html" class="list-group-item list-group-item-action text-muted bg-transparent border-0 py-2 ps-5">Ingresos</a>
+        <a href="/reportes.html" class="list-group-item list-group-item-action text-white border-0 py-2 ps-5" style="background: var(--neon-purple); border-radius: 0 20px 20px 0; margin-right: 15px;">Historial de pagos</a>
+        <a href="/reportes.html" class="list-group-item list-group-item-action text-muted bg-transparent border-0 py-2 ps-5">Ordenes por estatus</a>
+        <a href="/reportes.html" class="list-group-item list-group-item-action text-muted bg-transparent border-0 py-2 ps-5">Analisis de Equipos</a>
+        <a href="/inventario.html" class="list-group-item list-group-item-action text-muted bg-transparent border-0 py-2 ps-5">Stock de productos</a>
+      </div>
+
+      <a href="/inventario.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-box me-3" style="width:20px;"></i> Prod-Serv</a>
+      <a href="/configuracion.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-gear me-3" style="width:20px;"></i> Configuracion</a>
+      <a href="/escaner_mostrador.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-barcode me-3" style="width:20px;"></i> Buscar codigo</a>
+      <a href="#" onclick="cerrarSesion()" class="list-group-item list-group-item-action text-danger bg-transparent border-0 py-3 mt-4"><i class="fa-solid fa-right-from-bracket me-3" style="width:20px;"></i> Cerrar Sesión</a>
+    </div>
+  </div>
+</div>
+
+
+<div class="container py-3 pb-5 mb-5 text-center">
+  <div class="top-header border-0 text-start">
+    <button class="btn btn-link text-white p-0 me-3" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu"><i class="fa-solid fa-bars" style="font-size: 1.5rem;"></i></button>
+      <div class="brand-title">
+      <div class="brand-icon"><i class="fa-solid fa-qrcode"></i></div>
+      FixMaster Escaner
+    </div>
+    <a href="/" class="text-white text-decoration-none"><i class="fa-solid fa-xmark" style="font-size: 1.5rem;"></i></a>
+  </div>
+
+  <h1 class="mb-4 text-purple mt-3">Escaneo Rapido</h1>
+  <p class="text-muted mb-4 text-white">Apunta tu camara a un codigo de barras para revisar el stock al instante o escribelo manualmente.</p>
+
+  <!-- Búsqueda Manual -->
+  <div class="input-group mb-4" style="max-width: 500px; margin: 0 auto;">
+    <input type="text" id="input-codigo" class="form-control" placeholder="Ingresar codigo manual...">
+    <button class="btn btn-cyan text-dark fw-bold" type="button" id="btn-buscar-manual"><i class="fa-solid fa-search me-2"></i>Buscar</button>
+  </div>
+
+  <div id="reader-container" class="scanner-container">
+      <div id="reader"></div>
+  </div>
+
+  <div id="resultado" class="glass-card card border-0">
+    <div class="card-body p-4">
+      <div id="info-producto"></div>
+      <button onclick="reiniciarEscaner()" class="btn btn-primary w-100 mt-4"><i class="fa-solid fa-rotate-right me-2"></i>Escanear Otro</button>
+    </div>
+  </div>
+</div>
+
+<script>
+    const API_URL = 'http://localhost:5001/api/inventario/escanear';
+    let html5QrcodeScanner;
+
+    function inicializarEscaner() {
+        html5QrcodeScanner = new Html5QrcodeScanner(
+            "reader", { fps: 10, qrbox: { width: 250, height: 250 } }
+        );
+        html5QrcodeScanner.render(onScanSuccess, onScanFailure);
+    }
+
+    function onScanSuccess(decodedText, decodedResult) {
+        html5QrcodeScanner.clear().then(() => {
+            document.getElementById('reader-container').style.display = 'none';
+            buscarProducto(decodedText);
+        }).catch(error => { console.error("Error al detener el escáner.", error); });
+    }
+
+    function onScanFailure(error) { /* Ignore */ }
+
+    function buscarProducto(codigo) {
+        if(!codigo || codigo.trim() === '') return;
+        const resultadoDiv = document.getElementById('resultado');
+        const infoDiv = document.getElementById('info-producto');
+        
+        resultadoDiv.style.display = 'block';
+        infoDiv.innerHTML = '<div class="text-white"><i class="fa-solid fa-spinner fa-spin me-2"></i>Buscando...</div>';
+
+        fetch(`${API_URL}/${codigo}`)
+            .then(response => {
+                if (!response.ok) throw new Error('Producto no encontrado en inventario.');
+                return response.json();
+            })
+            .then(data => {
+                infoDiv.innerHTML = `
+                    <h4 class="text-cyan mb-1">${data.nombre}</h4>
+                    <p class="text-muted small mb-3">SKU: ${data.codigo_barras}</p>
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+                      <div>
+                        <span class="d-block text-muted" style="font-size:0.7rem; text-transform:uppercase;">En Stock</span>
+                        <span class="text-white fw-bold" style="font-size:1.5rem;">${data.stock}</span>
+                      </div>
+                      <div class="text-end">
+                        <span class="d-block text-muted" style="font-size:0.7rem; text-transform:uppercase;">Precio</span>
+                        <span class="text-pink fw-bold" style="font-size:1.5rem;">$${data.precio_venta.toFixed(2)}</span>
+                      </div>
+                    </div>
+                `;
+            })
+            .catch(error => {
+                infoDiv.innerHTML = `<div class="text-danger fw-bold"><i class="fa-solid fa-triangle-exclamation me-2"></i>${error.message}</div>`;
+            });
+    }
+
+    function reiniciarEscaner() {
+        document.getElementById('resultado').style.display = 'none';
+        document.getElementById('reader-container').style.display = 'block';
+        document.getElementById('input-codigo').value = '';
+        if(!html5QrcodeScanner) {
+            inicializarEscaner();
+        } else {
+            // Already initialized, it will just show the reader container again
+        }
+    }
+
+    document.getElementById('btn-buscar-manual').addEventListener('click', () => {
+        const codigo = document.getElementById('input-codigo').value;
+        if(codigo) {
+            if(html5QrcodeScanner) html5QrcodeScanner.pause();
+            document.getElementById('reader-container').style.display = 'none';
+            buscarProducto(codigo);
+        }
+    });
+
+    document.getElementById('input-codigo').addEventListener('keypress', (e) => {
+        if(e.key === 'Enter') {
+            document.getElementById('btn-buscar-manual').click();
+        }
+    });
+
+    window.onload = inicializarEscaner;
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- PWA Service Worker -->
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js')
+        .then(reg => console.log('SW registrado', reg.scope))
+        .catch(err => console.log('SW falló', err));
+    });
+  }
+</script>
+
+</body>
+</html>

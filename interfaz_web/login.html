@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Login - FixMaster Pro</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet">
+<style>
+  body {
+    background: #050505;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .login-box {
+    width: 100%;
+    max-width: 400px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-top: 4px solid var(--neon-cyan);
+    border-radius: 16px;
+    padding: 2rem;
+    box-shadow: 0 10px 30px rgba(0, 240, 255, 0.1);
+  }
+</style>
+
+<!-- PWA Meta Tags -->
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#050505">
+<link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3233/3233483.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+</head>
+<body>
+
+<div class="login-box">
+  <div class="text-center mb-4">
+    <i class="fa-solid fa-mobile-screen text-cyan" style="font-size: 3rem;"></i>
+    <h2 class="text-white mt-3 fw-bold">FixMaster Pro</h2>
+    <p class="text-white-50 small">Panel de Control para Talleres</p>
+  </div>
+  
+  <div id="alert-box"></div>
+
+  <!-- Formulario de Login (Por defecto) -->
+  <form id="form-login">
+    <div class="mb-3">
+      <label class="form-label text-white">Usuario</label>
+      <input type="text" id="username" class="form-control" placeholder="admin" required>
+    </div>
+    <div class="mb-4">
+      <label class="form-label text-white">Contraseña</label>
+      <input type="password" id="password" class="form-control" placeholder="••••••••" required>
+    </div>
+    <button type="submit" class="btn btn-primary w-100 py-2"><i class="fa-solid fa-right-to-bracket me-2"></i>Iniciar Sesión</button>
+  </form>
+
+  <!-- Formulario Setup (Solo si no hay admins) -->
+  <form id="form-setup" class="d-none">
+    <div class="alert alert-info text-dark border-0">
+      <i class="fa-solid fa-circle-info me-2"></i><strong>Configuración Inicial.</strong> Crea la cuenta del Administrador Principal.
+    </div>
+    <div class="mb-3">
+      <label class="form-label text-white">Nuevo Usuario Admin</label>
+      <input type="text" id="setup-user" class="form-control" placeholder="Ej: superadmin" required>
+    </div>
+    <div class="mb-4">
+      <label class="form-label text-white">Contraseña</label>
+      <input type="password" id="setup-pass" class="form-control" required>
+    </div>
+    <button type="submit" class="btn btn-cyan text-dark fw-bold w-100 py-2"><i class="fa-solid fa-crown me-2"></i>Crear Administrador</button>
+  </form>
+  
+  <div class="text-center mt-4">
+    <button type="button" id="btn-toggle-setup" class="btn btn-link text-cyan text-decoration-none" style="font-size: 0.9rem;">¿Primer uso? Configurar Admin</button>
+  </div>
+</div>
+
+<script>
+const API_BASE = '/api';
+
+// Verificar si ya hay sesión activa
+if(localStorage.getItem('fixmaster_token')){
+  window.location.href = '/';
+}
+
+document.getElementById('btn-toggle-setup').addEventListener('click', (e)=>{
+  const setupForm = document.getElementById('form-setup');
+  const isSetupHidden = setupForm.classList.contains('d-none');
+  
+  document.getElementById('form-login').classList.toggle('d-none');
+  setupForm.classList.toggle('d-none');
+  
+  if (isSetupHidden) {
+    e.target.innerText = "¿Ya tienes cuenta? Iniciar Sesión";
+  } else {
+    e.target.innerText = "¿Primer uso? Configurar Admin";
+  }
+});
+
+function showAlert(msg, isError=true){
+  const box = document.getElementById('alert-box');
+  box.innerHTML = `<div class="alert ${isError ? 'alert-danger' : 'alert-success'} border-0 py-2">${msg}</div>`;
+  setTimeout(()=> box.innerHTML='', 4000);
+}
+
+document.getElementById('form-login').addEventListener('submit', async(e)=>{
+  e.preventDefault();
+  const u = document.getElementById('username').value;
+  const p = document.getElementById('password').value;
+  try{
+    const res = await fetch(`${API_BASE}/auth/login`, {
+      method: 'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({username: u, password: p})
+    });
+    const data = await res.json();
+    if(!res.ok) throw new Error(data.error || 'Error en login');
+    
+    // Guardar token y redirigir
+    localStorage.setItem('fixmaster_token', data.token);
+    localStorage.setItem('fixmaster_user', JSON.stringify(data.user));
+    
+    if (data.user.role === 'admin') {
+      window.location.href = '/admin_panel.html';
+    } else {
+      window.location.href = '/';
+    }
+  }catch(err){
+    showAlert(err.message);
+  }
+});
+
+document.getElementById('form-setup').addEventListener('submit', async(e)=>{
+  e.preventDefault();
+  const u = document.getElementById('setup-user').value;
+  const p = document.getElementById('setup-pass').value;
+  try{
+    const res = await fetch(`${API_BASE}/auth/setup`, {
+      method: 'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({username: u, password: p})
+    });
+    const data = await res.json();
+    if(!res.ok) throw new Error(data.error || 'Error al configurar');
+    showAlert(data.mensaje, false);
+    setTimeout(()=>{
+      document.getElementById('btn-toggle-setup').click();
+      document.getElementById('username').value = u;
+    }, 2000);
+  }catch(err){
+    showAlert(err.message);
+  }
+});
+</script>
+
+<!-- PWA Service Worker -->
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js')
+        .then(reg => console.log('SW registrado', reg.scope))
+        .catch(err => console.log('SW falló', err));
+    });
+  }
+</script>
+
+</body>
+</html>

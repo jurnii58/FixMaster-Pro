@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Ventas - FixMaster Pro</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet">
+<script src="https://unpkg.com/html5-qrcode"></script>
+<style>
+  .cart-item {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 1rem;
+    margin-bottom: 0.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .cart-item h6 { margin: 0; color: white; font-weight: 600; }
+  .cart-item .qty {
+    background: rgba(0, 240, 255, 0.2);
+    color: var(--neon-cyan);
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: bold;
+  }
+  .payment-card {
+    background: linear-gradient(145deg, rgba(20,20,20,1), rgba(15,15,15,1));
+    border: 1px solid rgba(155, 44, 250, 0.3);
+    border-radius: 16px;
+    padding: 1.5rem;
+  }
+  .total-display {
+    font-size: 2.5rem;
+    font-weight: 800;
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-align: center;
+    margin: 1rem 0;
+  }
+  .search-box { position: relative; margin-bottom: 1rem; }
+  .search-box i { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: white; }
+  .search-box input { padding-left: 40px; border-radius: 12px; background: rgba(255,255,255,0.05); color: white; }
+  .scanner-container { background: #000; border-radius: 16px; overflow: hidden; margin-bottom: 1rem; border: 1px solid var(--neon-cyan); }
+</style>
+<script src="/auth_fetch.js"></script>
+
+<!-- PWA Meta Tags -->
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#050505">
+<link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3233/3233483.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+</head>
+<body>
+
+<!-- Offcanvas Menu -->
+<div class="offcanvas offcanvas-start" tabindex="-1" id="sidebarMenu" style="background-color: #050505; border-right: 1px solid rgba(255,255,255,0.1);">
+  <div class="offcanvas-header border-bottom" style="border-color: rgba(255,255,255,0.1) !important;">
+    <h5 class="offcanvas-title text-white fw-bold"><i class="fa-solid fa-mobile-screen text-cyan me-2"></i>FixMaster</h5>
+    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+  </div>
+  <div class="offcanvas-body p-0">
+    <div class="list-group list-group-flush" style="background: transparent;">
+      <a href="/" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-house me-3" style="width:20px;"></i> Inicio</a>
+      <a href="/clientes.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-users me-3" style="width:20px;"></i> Clientes</a>
+      <a href="/ventas.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-cash-register me-3" style="width:20px;"></i> Ventas</a>
+      <a href="/reparaciones.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-screwdriver-wrench me-3" style="width:20px;"></i> Ordenes</a>
+      <a href="/calendario.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-calendar-alt me-3" style="width:20px;"></i> Calendario</a>
+      
+      <a href="#reportesSubmenu" data-bs-toggle="collapse" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3 d-flex justify-content-between align-items-center">
+        <span><i class="fa-solid fa-chart-line me-3" style="width:20px;"></i> Reportes</span>
+        <i class="fa-solid fa-chevron-down" style="font-size:0.8rem"></i>
+      </a>
+      <div class="collapse" id="reportesSubmenu">
+        <a href="/reportes.html" class="list-group-item list-group-item-action text-muted bg-transparent border-0 py-2 ps-5">Ingresos</a>
+        <a href="/reportes.html" class="list-group-item list-group-item-action text-white border-0 py-2 ps-5" style="background: var(--neon-purple); border-radius: 0 20px 20px 0; margin-right: 15px;">Historial de pagos</a>
+        <a href="/reportes.html" class="list-group-item list-group-item-action text-muted bg-transparent border-0 py-2 ps-5">Ordenes por estatus</a>
+        <a href="/reportes.html" class="list-group-item list-group-item-action text-muted bg-transparent border-0 py-2 ps-5">Analisis de Equipos</a>
+        <a href="/inventario.html" class="list-group-item list-group-item-action text-muted bg-transparent border-0 py-2 ps-5">Stock de productos</a>
+      </div>
+
+      <a href="/inventario.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-box me-3" style="width:20px;"></i> Prod-Serv</a>
+      <a href="/configuracion.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-gear me-3" style="width:20px;"></i> Configuracion</a>
+      <a href="/escaner_mostrador.html" class="list-group-item list-group-item-action text-white bg-transparent border-0 py-3"><i class="fa-solid fa-barcode me-3" style="width:20px;"></i> Buscar codigo</a>
+      <a href="#" onclick="cerrarSesion()" class="list-group-item list-group-item-action text-danger bg-transparent border-0 py-3 mt-4"><i class="fa-solid fa-right-from-bracket me-3" style="width:20px;"></i> Cerrar Sesión</a>
+    </div>
+  </div>
+</div>
+
+
+<div class="container py-3 pb-5 mb-5">
+  <div class="top-header border-0">
+    <button class="btn btn-link text-white p-0 me-3" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu"><i class="fa-solid fa-bars" style="font-size: 1.5rem;"></i></button>
+      <div class="brand-title">
+      <div class="brand-icon"><i class="fa-solid fa-user"></i></div>
+      FixMaster Pro
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <button id="theme-toggle" class="btn btn-link text-white"><i class="fa-solid fa-sun"></i></button>
+      <i class="fa-regular fa-bell text-muted" style="font-size: 1.2rem;"></i>
+    </div>
+  </div>
+
+  <h1 class="mb-4">Punto de Venta</h1>
+
+  <div class="row g-4">
+    <!-- Escáner y Carrito -->
+    <div class="col-lg-7">
+      <div class="search-box">
+        <div class="mb-3 d-flex gap-2">
+          <input type="text" id="codigo-input" list="lista-inventario-ventas" class="form-control bg-dark text-white border-secondary" placeholder="Escribe el nombre o escanea...">
+          <datalist id="lista-inventario-ventas"></datalist>
+          <button class="btn btn-cyan text-dark fw-bold" onclick="agregarProductoPorCodigo(document.getElementById('codigo-input').value.trim()); document.getElementById('codigo-input').value='';"><i class="fa-solid fa-plus"></i> Añadir</button>
+        </div>
+      </div>
+        <button id="btn-escanear" class="btn btn-secondary w-100 mb-3"><i class="fa-solid fa-camera me-2"></i>Usar Escaner de Camara</button>
+      
+      <div id="scanner-area" style="display:none;">
+        <div id="reader" class="scanner-container w-100"></div>
+        <button id="btn-cerrar-scanner" class="btn btn-outline-danger w-100 mb-3">Cerrar Escaner</button>
+      </div>
+
+      <div id="mensaje" class="mb-3"></div>
+      
+      <h5 class="text-white mb-3">Carrito Actual</h5>
+      <div id="carrito" class="mb-4">
+        <!-- Cart Items -->
+      </div>
+      <table id="tabla-ventas" class="table text-white"></table>
+      <div class="text-end text-white fs-4">Total: <span id="total-venta">$0.00</span></div>
+    </div>
+
+    <!-- Payment -->
+    <div class="col-lg-5">
+      <div class="payment-card">
+        <h5 class="text-cyan mb-0 text-center">Total a Pagar</h5>
+        <div class="total-display">$<span id="total">0.00</span></div>
+        
+        <div class="mb-3">
+          <label class="form-label text-white">Metodo de Pago</label>
+          <select id="metodo-pago" class="form-select">
+            <option value="Efectivo">Efectivo</option>
+            <option value="Tarjeta">Tarjeta Credito/Debito</option>
+            <option value="Transferencia">Transferencia Bancaria</option>
+          </select>
+        </div>
+        
+        <div class="mb-3">
+          <label class="form-label text-white">Monto Pagado</label>
+          <div class="input-group">
+            <span class="input-group-text bg-dark text-white border-dark">$</span>
+            <input id="importe-pagado" type="number" step="0.01" inputmode="decimal" class="form-control" placeholder="0.00">
+          </div>
+        </div>
+        
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <span class="text-white" style="font-size:1.2rem;">Cambio:</span>
+          <span class="text-pink" style="font-size:1.5rem; font-weight:bold;">$<span id="cambio">0.00</span></span>
+        </div>
+
+        <button id="finalizar" class="btn btn-primary w-100" style="padding: 1rem; font-size: 1.1rem;"><i class="fa-solid fa-check-circle me-2"></i>Completar Venta</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+  <a href="/" class="nav-item">
+    <i class="fa-solid fa-border-all"></i>
+    <span>Inicio</span>
+  </a>
+  <a href="/ventas.html" class="nav-item active">
+    <i class="fa-solid fa-cash-register"></i>
+    <span>Ventas</span>
+  </a>
+  <a href="/reparaciones.html" class="nav-item">
+    <i class="fa-solid fa-screwdriver-wrench"></i>
+    <span>Ordenes</span>
+  </a>
+  <a href="/inventario.html" class="nav-item">
+    <i class="fa-solid fa-box"></i>
+    <span>Inventario</span>
+  </a>
+  <a href="/configuracion.html" class="nav-item">
+    <i class="fa-solid fa-bars"></i>
+    <span>Mas</span>
+  </a>
+</nav>
+
+<script>
+const API_BASE = '/api';
+let carrito = [];
+
+function agregarProductoPorCodigo(codigo) {
+  fetch(`${API_BASE}/inventario/escanear/${codigo}`)
+    .then(r => { if (!r.ok) throw new Error('Producto no encontrado'); return r.json(); })
+    .then(p => {
+      const existente = carrito.find(i => i.codigo_barras === p.codigo_barras);
+      if (existente) existente.cantidad += 1; else carrito.push({codigo_barras: p.codigo_barras, cantidad:1, nombre: p.nombre, precio: p.precio_venta});
+      renderCarrito();
+    })
+    .catch(e => { mostrarMensaje(e.message, 'danger'); });
+}
+
+// Renderizar listado de productos en la tabla
+function renderCarrito() {
+  const t = document.getElementById('tabla-ventas');
+  t.innerHTML = '';
+  let subtotal = 0;
+  carrito.forEach((p, index) => {
+    subtotal += p.precio * p.cantidad;
+    t.innerHTML += `<tr>
+      <td class="bg-transparent text-white">${p.nombre}</td>
+      <td class="bg-transparent text-center">
+        <div class="btn-group btn-group-sm">
+          <button class="btn btn-outline-secondary text-white" onclick="modificarCantidad(${index}, -1)"><i class="fa-solid fa-minus"></i></button>
+          <span class="btn btn-dark disabled text-white border-secondary">${p.cantidad}</span>
+          <button class="btn btn-outline-secondary text-white" onclick="modificarCantidad(${index}, 1)"><i class="fa-solid fa-plus"></i></button>
+        </div>
+      </td>
+      <td class="bg-transparent text-success fw-bold">$${(p.precio * p.cantidad).toFixed(2)}</td>
+      <td class="bg-transparent"><button class="btn btn-sm btn-danger" onclick="eliminarDelCarrito(${index})"><i class="fa-solid fa-trash"></i></button></td>
+    </tr>`;
+  });
+  
+  const total = subtotal;
+  document.getElementById('total-venta').innerText = `$${total.toFixed(2)}`;
+  document.getElementById('total').innerText = total.toFixed(2);
+  calcularCambio();
+}
+
+function modificarCantidad(index, diff) {
+  carrito[index].cantidad += diff;
+  if (carrito[index].cantidad <= 0) carrito.splice(index, 1);
+  renderCarrito();
+}
+
+function eliminarDelCarrito(index) {
+  carrito.splice(index, 1);
+  renderCarrito();
+}
+
+// Cargar inventario para el datalist
+async function cargarInventarioDatalist() {
+  try {
+    const res = await fetch('/api/inventario');
+    const data = await res.json();
+    const datalist = document.getElementById('lista-inventario-ventas');
+    datalist.innerHTML = '';
+    data.forEach(p => {
+      // Solo mostrar productos con stock
+      if (p.stock > 0 || p.tipo === 'servicios') {
+        datalist.innerHTML += `<option value="${p.nombre}">Stock: ${p.stock || '∞'} | Código: ${p.codigo_barras || 'N/A'}</option>`;
+      }
+    });
+  } catch(e) {
+    console.error("Error cargando inventario:", e);
+  }
+}
+
+function mostrarMensaje(text, tipo='success'){
+  const cont = document.getElementById('mensaje'); 
+  cont.innerHTML = `<div class="alert alert-${tipo} glass-card border-0 text-white">${text}</div>`;
+  setTimeout(()=> cont.innerHTML = '', 3000);
+}
+
+function finalizarVenta(){
+  if (carrito.length === 0) { mostrarMensaje('El carrito esta vacio','warning'); return; }
+  const metodo = document.getElementById('metodo-pago').value;
+  const importe = parseFloat(document.getElementById('importe-pagado').value || '0');
+  const payload = { items: carrito.map(i => ({codigo_barras: i.codigo_barras, cantidad: i.cantidad})), payment: { method: metodo, amount_paid: importe } };
+  
+  fetch(`${API_BASE}/ventas/nueva`, {
+    method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload)
+  }).then(r=>r.json().then(j=>({ok: r.ok, body: j})))
+    .then(res => {
+      if (!res.ok) throw new Error(res.body.error || 'Error registrando venta');
+      
+      // Haptic feedback (double buzz for success)
+      if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
+
+      mostrarMensaje('Venta completada con exito!', 'success');
+      const venta = res.body.venta;
+      carrito = [];
+      renderCarrito();
+      
+      const cont = document.getElementById('mensaje');
+      const a = document.createElement('a');
+      a.href = `${API_BASE}/ventas/${venta.venta_id}/pdf`;
+      a.target = '_blank';
+      a.className = 'btn btn-sm btn-outline-info ms-2 mt-2';
+      a.innerHTML = '<i class="fa-solid fa-download me-1"></i> Descargar Ticket';
+      cont.appendChild(a);
+      
+      document.getElementById('importe-pagado').value = '';
+      document.getElementById('cambio').innerText = '0.00';
+    }).catch(e=> mostrarMensaje(e.message,'danger'));
+}
+
+document.getElementById('codigo-input').addEventListener('keydown', e=>{ if (e.key==='Enter') { agregarProductoPorCodigo(e.target.value.trim()); e.target.value=''; }});
+document.getElementById('finalizar').addEventListener('click', finalizarVenta);
+
+let html5QrcodeScanner;
+document.getElementById('btn-escanear').addEventListener('click', ()=>{
+  document.getElementById('scanner-area').style.display = 'block';
+  iniciarEscanerVenta();
+});
+document.getElementById('btn-cerrar-scanner').addEventListener('click', ()=>{
+  pararEscanerVenta();
+  document.getElementById('scanner-area').style.display = 'none';
+});
+
+function iniciarEscanerVenta(){
+  if (html5QrcodeScanner) return;
+  const readerId = 'reader';
+  html5QrcodeScanner = new Html5Qrcode(readerId);
+  const config = { fps: 10, qrbox: { width: 250, height: 250 } };
+  html5QrcodeScanner.start({ facingMode: 'environment' }, config, (decodedText, decodedResult) => {
+    agregarProductoPorCodigo(decodedText);
+    pararEscanerVenta();
+    document.getElementById('scanner-area').style.display = 'none';
+  }, (errorMessage) => {}).catch(err => { alert('No se pudo iniciar la cámara: ' + (err.message || err)); });
+}
+
+function pararEscanerVenta(){
+  if (!html5QrcodeScanner) return;
+  html5QrcodeScanner.stop().then(() => { html5QrcodeScanner.clear(); html5QrcodeScanner = null; }).catch(()=>{ html5QrcodeScanner = null; });
+}
+
+document.getElementById('importe-pagado').addEventListener('input', calcularCambio);
+function calcularCambio(){
+  const total = parseFloat(document.getElementById('total').innerText || '0');
+  const importe = parseFloat(document.getElementById('importe-pagado').value || '0');
+  const cambio = Math.max(0, (importe - total));
+  document.getElementById('cambio').innerText = cambio.toFixed(2);
+}
+
+window.onload = ()=>{ renderCarrito(); cargarInventarioDatalist(); };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- PWA Service Worker -->
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js')
+        .then(reg => console.log('SW registrado', reg.scope))
+        .catch(err => console.log('SW falló', err));
+    });
+  }
+</script>
+
+</body>
+</html>

@@ -63,7 +63,7 @@
   <!-- Formulario Setup (Solo si no hay admins) -->
   <form id="form-setup" class="d-none">
     <div class="alert alert-info text-dark border-0">
-      <i class="fa-solid fa-circle-info me-2"></i><strong>Configuración Inicial.</strong> Crea la cuenta del Administrador Principal.
+      <i class="fa-solid fa-circle-info me-2"></i><strong>Registro de Nueva Empresa.</strong> Crea la cuenta del Administrador Principal para tu negocio.
     </div>
     <div class="mb-3">
       <label class="form-label text-white">Nuevo Usuario Admin</label>
@@ -73,11 +73,11 @@
       <label class="form-label text-white">Contraseña</label>
       <input type="password" id="setup-pass" class="form-control" required>
     </div>
-    <button type="submit" class="btn btn-cyan text-dark fw-bold w-100 py-2"><i class="fa-solid fa-crown me-2"></i>Crear Administrador</button>
+    <button type="submit" class="btn btn-cyan text-dark fw-bold w-100 py-2"><i class="fa-solid fa-crown me-2"></i>Crear Cuenta Administrador</button>
   </form>
   
   <div class="text-center mt-4">
-    <button type="button" id="btn-toggle-setup" class="btn btn-link text-cyan text-decoration-none" style="font-size: 0.9rem;">¿Primer uso? Configurar Admin</button>
+    <button type="button" id="btn-toggle-setup" class="btn btn-link text-cyan text-decoration-none" style="font-size: 0.9rem;">¿Eres nuevo? Registrar Empresa (Admin)</button>
   </div>
 </div>
 
@@ -99,7 +99,7 @@ document.getElementById('btn-toggle-setup').addEventListener('click', (e)=>{
   if (isSetupHidden) {
     e.target.innerText = "¿Ya tienes cuenta? Iniciar Sesión";
   } else {
-    e.target.innerText = "¿Primer uso? Configurar Admin";
+    e.target.innerText = "¿Eres nuevo? Registrar Empresa (Admin)";
   }
 });
 

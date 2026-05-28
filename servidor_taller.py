@@ -45,6 +45,24 @@ app.register_blueprint(sucursales_bp)
 app.register_blueprint(auditoria_bp)
 app.register_blueprint(respaldos_bp)
 
+# Middleware global para inyectar request.user (y empresa_id) en todas las rutas API protegidas
+from flask import request, jsonify
+from configuracion.base_datos import _real_db
+
+@app.before_request
+def authenticate_and_set_tenant():
+    if request.path.startswith('/api/') and not request.path.startswith('/api/auth/login') and not request.path.startswith('/api/auth/setup'):
+        token = request.headers.get("Authorization")
+        if token:
+            token = token.replace("Bearer ", "")
+            user = _real_db['usuarios'].find_one({"token": token})
+            if user:
+                request.user = user
+            else:
+                return jsonify({"error": "No autorizado (token inválido o sesión expirada)"}), 401
+        else:
+            return jsonify({"error": "No autorizado (falta token de autenticación)"}), 401
+
 # Servir archivos estáticos de interfaz_web
 @app.route('/')
 def index():

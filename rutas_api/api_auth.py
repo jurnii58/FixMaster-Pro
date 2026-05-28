@@ -9,16 +9,19 @@ auth_bp = Blueprint('auth_bp', __name__)
 @auth_bp.route('/api/auth/setup', methods=['POST'])
 def setup_admin():
     datos = request.json
-    # Solo permite si no hay admins
-    admin = db['usuarios'].find_one({"role": "admin"})
-    if admin:
-        return jsonify({"error": "Ya existe un administrador en el sistema"}), 400
-        
+    # Permitir múltiples administradores para múltiples clientes
     username = datos.get("username")
     password = datos.get("password")
     
     if not username or not password:
         return jsonify({"error": "Faltan datos obligatorios"}), 400
+        
+    # Verificar si el usuario ya existe globalmente
+    from configuracion.base_datos import _real_db
+    if _real_db['usuarios'].find_one({"username": username}):
+        return jsonify({"error": "El nombre de usuario ya está en uso"}), 400
+        
+    empresa_id = str(uuid.uuid4())
         
     nuevo_admin = {
         "usuario_id": str(uuid.uuid4())[:8],
@@ -26,10 +29,19 @@ def setup_admin():
         "password_hash": generate_password_hash(password),
         "role": "admin",
         "sucursal_id": "MATRIZ",
+        "empresa_id": empresa_id,
         "token": None
     }
     
-    db['usuarios'].insert_one(nuevo_admin)
+    nueva_sucursal = {
+        "sucursal_id": "MATRIZ",
+        "nombre": "Matriz (Principal)",
+        "direccion": "Sede Principal",
+        "empresa_id": empresa_id
+    }
+    
+    _real_db['usuarios'].insert_one(nuevo_admin)
+    _real_db['sucursales'].insert_one(nueva_sucursal)
     return jsonify({"mensaje": "Administrador creado exitosamente"}), 201
 
 @auth_bp.route('/api/auth/login', methods=['POST'])
